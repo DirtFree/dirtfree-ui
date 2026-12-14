@@ -103,6 +103,7 @@
             <div class="admin-tabs">
                 <button type="button" class="tab-btn active" data-panel="ordersPanel">Orders</button>
                 <button type="button" class="tab-btn" data-panel="servicesPanel">Services</button>
+                <button type="button" class="tab-btn" data-panel="citiesPanel">Cities</button>
             </div>
 
             <div id="ordersPanel" class="admin-panel">
@@ -154,11 +155,6 @@
                                     <select id="serviceLocation">
                                         <option value="">Select a city</option>
                                         <option value="all">All locations</option>
-                                        <option value="ahmedabad">Ahmedabad</option>
-                                        <option value="betul">Betul</option>
-                                        <option value="chennai">Chennai</option>
-                                        <option value="ghaziabad">Ghaziabad</option>
-                                        <option value="indore">Indore</option>
                                     </select>
                                 </label>
                                 <label class="field-label">
@@ -211,10 +207,67 @@
                     </div>
                 </section>
             </div>
+
+            <div id="citiesPanel" class="admin-panel hidden">
+                <section class="service-manager">
+                    <div class="service-manager-header">
+                        <div>
+                            <h3>City directory</h3>
+                            <p>Add service cities and map coordinates. Active cities appear in the homepage selectors and use the shared city page.</p>
+                        </div>
+                    </div>
+                    <img class="city-tutorial-image" src="/add-city-tutorial.svg" alt="Five steps to add a city: open Admin Cities, enter the city name and URL slug, add Google Maps latitude and longitude, keep the city active, and save." />
+                    <div class="service-manager-grid">
+                        <article class="service-form-card">
+                            <h4>Add / edit city</h4>
+                            <form id="cityForm">
+                                <input type="hidden" id="cityId" value="" />
+                                <label class="field-label">
+                                    City name
+                                    <input id="cityNameInput" type="text" required placeholder="e.g. Pune" />
+                                </label>
+                                <label class="field-label">
+                                    URL slug
+                                    <input id="citySlugInput" type="text" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="e.g. pune" />
+                                </label>
+                                <label class="field-label">
+                                    Description
+                                    <textarea id="cityDescriptionInput" rows="3" placeholder="Short description shown on the city page"></textarea>
+                                </label>
+                                <label class="field-label">
+                                    Latitude
+                                    <input id="cityLatitudeInput" type="number" min="-90" max="90" step="any" required placeholder="e.g. 18.5204" />
+                                </label>
+                                <label class="field-label">
+                                    Longitude
+                                    <input id="cityLongitudeInput" type="number" min="-180" max="180" step="any" required placeholder="e.g. 73.8567" />
+                                </label>
+                                <label class="field-label">
+                                    Hero image path
+                                    <input id="cityHeroImageInput" type="text" placeholder="e.g. Images/Pune.jpg" />
+                                </label>
+                                <label class="field-label field-checkbox">
+                                    <input id="cityActiveInput" type="checkbox" checked /> Active (show in city selectors)
+                                </label>
+                                <div class="service-form-actions">
+                                    <button type="submit" class="card-btn">Save city</button>
+                                    <button type="button" id="cityFormReset" class="card-btn secondary">Reset</button>
+                                </div>
+                                <div id="cityFormMessage" class="service-form-message" aria-live="polite"></div>
+                            </form>
+                        </article>
+                        <article class="service-list-card">
+                            <h4>Existing cities</h4>
+                            <div id="cityListAdmin" class="service-list"></div>
+                        </article>
+                    </div>
+                </section>
+            </div>
         </section>
     </main>
 
     <script src="/supabase-config.js" defer></script>
+    <script src="/cities.js" defer></script>
     <script src="/admin.js" defer></script>
 </body>
 </html>

@@ -40,13 +40,7 @@
 
                         <div class="city-dropdown" id="cityDropdown">
                             <div class="dropdown-header">CHOOSE YOUR CITY</div>
-                            <ul class="city-list">
-                                <li class="city-item" data-url="ahmedabad.html"><span>📍 Ahmedabad</span> <span class="arrow">→</span></li>
-                                <li class="city-item" data-url="betul.html"><span>📍 Betul</span> <span class="arrow">→</span></li>
-                                <li class="city-item" data-url="chennai.html"><span>📍 Chennai</span> <span class="arrow">→</span></li>
-                                <li class="city-item" data-url="ghaziabad.html"><span>📍 Ghaziabad</span> <span class="arrow">→</span></li>
-                                <li class="city-item" data-url="indore.html"><span>📍 Indore</span> <span class="arrow">→</span></li>
-                            </ul>
+                            <ul class="city-list" id="cityList"></ul>
                         </div>
                     </div>
 
@@ -77,17 +71,11 @@
 
                     <div class="city-quick-links">
                         <p>Choose your city to get started</p>
-                        <div class="city-tags">
-                            <button class="city-btn" data-url="ahmedabad.html">Ahmedabad</button>
-                            <button class="city-btn" data-url="betul.html">Betul</button>
-                            <button class="city-btn" data-url="chennai.html">Chennai</button>
-                            <button class="city-btn" data-url="ghaziabad.html">Ghaziabad</button>
-                            <button class="city-btn" data-url="indore.html">Indore</button>
-                        </div>
+                        <div class="city-tags" id="cityQuickLinks"></div>
                     </div>
 
                     <div class="hero-stats" aria-label="DirtFree service highlights">
-                        <div><strong>5 Cities</strong><span>Ready to serve</span></div>
+                        <div><strong id="activeCityCount">5 Cities</strong><span>Ready to serve</span></div>
                         <div><strong>5★</strong><span>Quality focused</span></div>
                         <div><strong>Same-day</strong><span>Slots available</span></div>
                     </div>
@@ -132,7 +120,7 @@
                         </div>
                     </div>
                     <div class="service-card" role="button" tabindex="0" data-service="Flat Cleaning">
-                        <div class="card-img" style="background-image: url('Images/flat.jpg');"></div>
+                        <div class="card-img" style="background-image: url('Images/DF.jpg');"></div>
                         <div class="card-body">
                             <h3>Flat Cleaning</h3>
                             <p>Full apartment cleaning service covering all rooms,...</p>
@@ -357,7 +345,7 @@
                         <span class="faq-icon"></span>
                     </div>
                     <div class="faq-answer">
-                        <p>We currently provide professional cleaning services across Ahmedabad, Betul, Chennai, Indore, and Ghaziabad. We are expanding rapidly to other cities soon!</p>
+                        <p>We currently provide professional cleaning services in the cities listed in our city selector. We are expanding to more locations over time.</p>
                     </div>
                 </div>
 
@@ -414,6 +402,7 @@
 
    <script src="/supabase-config.js" defer></script>
    <script src="/cart.js" defer></script>
+   <script src="/cities.js" defer></script>
 <script src="/script.js" defer></script>
     <footer class="site-footer" id="contact">
         <div class="site-footer-inner">
@@ -451,7 +440,7 @@
                         <li><span class="footer-contact-icon">PH</span><a href="tel:+917828597277">+91-78285 97277</a></li>
                         <li><span class="footer-contact-icon">WA</span><a href="https://wa.me/917828597277">WhatsApp booking support</a></li>
                         <li><span class="footer-contact-icon">ML</span><a href="mailto:info@dirtfree.in">info@dirtfree.in</a></li>
-                        <li><span class="footer-contact-icon">IN</span><span>Ahmedabad, Betul, Chennai, Ghaziabad, Indore</span></li>
+                        <li><span class="footer-contact-icon">IN</span><span id="availableCityNames">Loading service cities…</span></li>
                     </ul>
                 </div>
             </div>

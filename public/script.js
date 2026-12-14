@@ -1,9 +1,16 @@
+function escapeUiText(value) {
+    return String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 function getSavedCity() {
+    if (localStorage.getItem("selectedCity")) {
+        return localStorage.getItem("selectedCity");
+    }
+
     if (window.cart && window.cart.getLocation()) {
         return window.cart.getLocation();
     }
-
-    return localStorage.getItem("selectedCity");
+    return null;
 }
 
 function updateSelectedCityUI(cityName) {
@@ -27,12 +34,12 @@ function updateSelectedCityUI(cityName) {
     }
 }
 
-function saveSelectedCity(cityName) {
+function saveSelectedCity(cityName, citySlug = window.cityDirectory?.slugifyCityName(cityName)) {
     localStorage.setItem("selectedCity", cityName);
-    sessionStorage.setItem("dirtfree-location", cityName.toLowerCase());
+    sessionStorage.setItem("dirtfree-location", citySlug);
 
     if (window.cart) {
-        window.cart.setLocation(cityName);
+        window.cart.setLocation(citySlug);
     }
 
     updateSelectedCityUI(cityName);
@@ -56,7 +63,35 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    let activeCities = [];
+
+    try {
+        activeCities = await window.cityDirectory.getActiveCities();
+        const cityList = document.getElementById('cityList');
+        const cityQuickLinks = document.getElementById('cityQuickLinks');
+        if (cityList) {
+            cityList.innerHTML = activeCities.map((city) => `
+            <li class="city-item" data-city-slug="${escapeUiText(city.slug)}" data-city-name="${escapeUiText(city.name)}">
+                <span>📍 ${escapeUiText(city.name)}</span><span class="arrow">→</span>
+                </li>
+            `).join('');
+        }
+        if (cityQuickLinks) {
+            cityQuickLinks.innerHTML = activeCities.map((city) => `
+            <button class="city-btn" type="button" data-city-slug="${escapeUiText(city.slug)}" data-city-name="${escapeUiText(city.name)}">${escapeUiText(city.name)}</button>
+            `).join('');
+        }
+        const cityCount = document.getElementById('activeCityCount');
+        if (cityCount) cityCount.textContent = `${activeCities.length} Cities`;
+        const cityNames = document.getElementById('availableCityNames');
+        if (cityNames) cityNames.textContent = activeCities.map((city) => city.name).join(', ');
+    } catch (error) {
+        console.error('Unable to populate city selectors:', error);
+        const cityList = document.getElementById('cityList');
+        if (cityList) cityList.innerHTML = '<li class="city-item">City list is unavailable. Please try again later.</li>';
+    }
+
     
     // --- Create Modal for Location Confirmation ---
     const createLocationModal = () => {
@@ -234,37 +269,24 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     
     // --- Generic Navigation Function ---
-    const getCityPage = (cityName) => {
-        const cityPages = {
-            Ahmedabad: "ahmedabad.html",
-            Betul: "betul.html",
-            Chennai: "chennai.html",
-            Ghaziabad: "ghaziabad.html",
-            Indore: "indore.html"
-        };
+    const getCityUrl = (city) => `city.html?city=${encodeURIComponent(city.slug)}`;
+    const normalizeCityKey = (value) => window.cityDirectory.slugifyCityName(value);
 
-        return cityPages[cityName] || `${cityName.toLowerCase()}.html`;
-    };
-
-    const getCityNameFromUrl = (url) => {
-        const cityName = url.replace(".html", "");
-        return cityName.charAt(0).toUpperCase() + cityName.slice(1);
-    };
-
-    const navigateToCity = (cityName) => {
-        const fileName = getCityPage(cityName);
+    const navigateToCity = (city) => {
+        const { name: cityName, slug: citySlug } = city;
+        const cityUrl = getCityUrl(city);
 
         // 🛑 Ensure cart exists
         if (typeof window.cart === "undefined") {
             localStorage.setItem("selectedCity", cityName);
             updateSelectedCityUI(cityName);
-            window.location.href = fileName;
+            window.location.href = cityUrl;
             return;
         }
 
         // 🧠 Get current location
         const currentLocation = window.cart.getLocation();
-        const isSameCity = currentLocation && currentLocation.toLowerCase() === cityName.toLowerCase();
+        const isSameCity = currentLocation && normalizeCityKey(currentLocation) === citySlug;
 
         const cartItems = window.cart.getCart();
 
@@ -274,8 +296,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 () => {
                     // User confirmed - clear cart and navigate
                     window.cart.clearCart();
-                    saveSelectedCity(cityName);
-                    window.location.href = fileName;
+                    saveSelectedCity(cityName, citySlug);
+                    window.location.href = cityUrl;
                 },
                 () => {
                     // User cancelled - do nothing
@@ -286,26 +308,27 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // ✅ If same city (with or without cart items) or different city without items → just navigate
-        saveSelectedCity(cityName);
-        window.location.href = fileName;
+        saveSelectedCity(cityName, citySlug);
+        window.location.href = cityUrl;
     };
 
-    const selectCityWithoutRedirect = (cityName) => {
+    const selectCityWithoutRedirect = (city) => {
+        const { name: cityName, slug: citySlug } = city;
         if (typeof window.cart === "undefined") {
-            saveSelectedCity(cityName);
+            saveSelectedCity(cityName, citySlug);
             cityDropdown?.classList.remove('active');
             return;
         }
 
         const currentLocation = window.cart.getLocation();
-        const isSameCity = currentLocation && currentLocation.toLowerCase() === cityName.toLowerCase();
+        const isSameCity = currentLocation && normalizeCityKey(currentLocation) === citySlug;
         const cartItems = window.cart.getCart();
 
         if (!isSameCity && cartItems.length > 0) {
             showLocationModal(
                 () => {
                     window.cart.clearCart();
-                    saveSelectedCity(cityName);
+                    saveSelectedCity(cityName, citySlug);
                     cityDropdown?.classList.remove('active');
                 },
                 () => {}
@@ -313,15 +336,15 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        saveSelectedCity(cityName);
+        saveSelectedCity(cityName, citySlug);
         cityDropdown?.classList.remove('active');
     };
 
-    const getLocationKey = (cityName) => cityName.trim().toLowerCase();
+    const getLocationKey = (city) => city.slug;
 
-    const goToServiceForCity = (serviceName, cityName) => {
-        const locationKey = getLocationKey(cityName);
-        saveSelectedCity(cityName);
+    const goToServiceForCity = (serviceName, city) => {
+        const locationKey = getLocationKey(city);
+        saveSelectedCity(city.name, city.slug);
         sessionStorage.setItem('dirtfree-location', locationKey);
 
         const params = new URLSearchParams({
@@ -332,10 +355,9 @@ document.addEventListener('DOMContentLoaded', () => {
         window.location.href = `service.html?${params.toString()}`;
     };
 
-    const createServiceLocationModal = () => {
+    const createServiceLocationModal = (cities) => {
         if (document.getElementById('serviceLocationModal')) return;
 
-        const cities = ['Ahmedabad', 'Betul', 'Chennai', 'Ghaziabad', 'Indore'];
         const modal = document.createElement('div');
         modal.id = 'serviceLocationModal';
         modal.innerHTML = `
@@ -348,7 +370,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <p id="serviceLocationName"></p>
                     </div>
                     <div class="service-location-grid">
-                        ${cities.map((city) => `<button class="service-location-city" type="button" data-city="${city}">${city}</button>`).join('')}
+                        ${cities.map((city) => `<button class="service-location-city" type="button" data-city-slug="${escapeUiText(city.slug)}">${escapeUiText(city.name)}</button>`).join('')}
                     </div>
                 </div>
             </div>
@@ -482,8 +504,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.head.appendChild(style);
     };
 
-    const showServiceLocationModal = (serviceName) => {
-        createServiceLocationModal();
+    const showServiceLocationModal = async (serviceName) => {
+        createServiceLocationModal(activeCities);
 
         const modal = document.getElementById('serviceLocationModal');
         const selectedName = document.getElementById('serviceLocationName');
@@ -499,9 +521,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         modal.querySelectorAll('.service-location-city').forEach((button) => {
             button.onclick = () => {
-                const cityName = button.dataset.city;
+                const city = activeCities.find((item) => item.slug === button.dataset.citySlug);
+                if (!city) return;
                 const currentLocation = window.cart?.getLocation();
-                const isSameCity = currentLocation && currentLocation.toLowerCase() === cityName.toLowerCase();
+                const isSameCity = currentLocation && normalizeCityKey(currentLocation) === city.slug;
                 const cartItems = window.cart?.getCart ? window.cart.getCart() : [];
 
                 if (!isSameCity && cartItems.length > 0) {
@@ -509,14 +532,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     showLocationModal(
                         () => {
                             window.cart.clearCart();
-                            goToServiceForCity(serviceName, cityName);
+                            goToServiceForCity(serviceName, city);
                         },
                         () => {}
                     );
                     return;
                 }
 
-                goToServiceForCity(serviceName, cityName);
+                goToServiceForCity(serviceName, city);
             };
         });
     };
@@ -525,30 +548,36 @@ document.addEventListener('DOMContentLoaded', () => {
         const selectedCity = getSavedCity();
 
         if (selectedCity) {
-            goToServiceForCity(serviceName, selectedCity);
+            const city = activeCities.find((item) => item.slug === window.cityDirectory.slugifyCityName(selectedCity));
+            if (city) {
+                goToServiceForCity(serviceName, city);
+                return;
+            }
+        }
+
+        if (activeCities.length) {
+            showServiceLocationModal(serviceName);
             return;
         }
 
-        showServiceLocationModal(serviceName);
+        window.alert('No active service cities are available right now.');
     };
 
     // --- 1. Dropdown Selection ---
-    const cityItems = document.querySelectorAll('.city-item');
-    cityItems.forEach(item => {
-        item.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const cityName = getCityNameFromUrl(item.dataset.url);
-            selectCityWithoutRedirect(cityName);
-        });
+    document.getElementById('cityList')?.addEventListener('click', (event) => {
+        const cityItem = event.target.closest('.city-item[data-city-slug]');
+        if (!cityItem) return;
+        event.stopPropagation();
+        const city = activeCities.find((item) => item.slug === cityItem.dataset.citySlug);
+        if (city) selectCityWithoutRedirect(city);
     });
 
     // --- 2. Hero Pill Button Selection ---
-    const cityButtons = document.querySelectorAll('.city-btn');
-    cityButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            const cityName = button.innerText.trim();
-            navigateToCity(cityName);
-        });
+    document.getElementById('cityQuickLinks')?.addEventListener('click', (event) => {
+        const cityButton = event.target.closest('.city-btn[data-city-slug]');
+        if (!cityButton) return;
+        const city = activeCities.find((item) => item.slug === cityButton.dataset.citySlug);
+        if (city) navigateToCity(city);
     });
 
     const serviceCards = document.querySelectorAll('.services-grid .service-card[data-service]');

@@ -11,6 +11,7 @@ export default defineConfig({
         chennai: 'chennai.html',
         ghaziabad: 'ghaziabad.html',
         indore: 'indore.html',
+        city: 'city.html',
         service: 'service.html',
         admin: 'admin.html'
       }

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cleaning Services | DirtFree</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-container">
+            <a href="index.html" class="logo-link">
+                <div class="logo">
+                    <div class="logo-img">
+                        <svg viewBox="0 0 100 100" width="35" height="35" aria-hidden="true">
+                            <circle cx="50" cy="50" r="48" fill="#4A90E2" />
+                            <path d="M50 20 L50 70 M30 70 L70 70 M35 75 L65 75 M40 80 L60 80" stroke="white" stroke-width="6" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="logo-text">DIRTFREE</div>
+                    <div class="logo-tagline">PERFECT SAFAI, HAR BAAR</div>
+                </div>
+            </a>
+            <nav class="nav-menu">
+                <span class="nav-location-pill" id="navCityLocation">Loading city…</span>
+                <a href="index.html">Home</a>
+                <a href="booking.html" class="card-btn book-now-btn">Book Now</a>
+            </nav>
+        </div>
+    </header>
+
+    <div id="cityPageError" class="city-page-error" role="status" hidden></div>
+    <main id="cityPageContent" hidden>
+        <section class="city-hero">
+            <div class="hero-bg" id="cityHero"></div>
+            <div class="city-location-info">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+                <span id="cityName"></span>
+            </div>
+            <div class="hero-content">
+                <div class="location-badge">Professional cleaning services</div>
+                <h1 class="city-title">Cleaning Services in <br><span class="highlight" id="cityNameHero"></span></h1>
+                <p class="city-desc" id="cityDescription"></p>
+            </div>
+        </section>
+
+        <section class="booking-section">
+            <div class="booking-header">
+                <div class="services-tag"><span>⭐</span> Our Services</div>
+                <h2>Book trusted cleaning services</h2>
+            </div>
+            <div class="services-container city-services-container" id="cityServices"></div>
+        </section>
+
+        <section class="location-map-section" id="location">
+            <div class="location-map-inner">
+                <span class="location-map-tag">Find Us</span>
+                <h2 class="location-map-title">Our Location</h2>
+                <p class="location-map-subtitle" id="cityMapSubtitle"></p>
+                <div class="location-map-frame">
+                    <a class="location-map-open" id="cityMapLink" href="#" target="_blank" rel="noopener">Open in Maps</a>
+                    <iframe id="cityMap" title="City service location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer" id="contact">
+        <div class="site-footer-inner">
+            <div class="footer-bottom">
+                <span>&copy; 2026 <strong>DirtFree</strong>. All rights reserved.</span>
+                <a href="index.html">Home</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/supabase-config.js"></script>
+    <script src="/cities.js"></script>
+    <script src="/cart.js"></script>
+    <script src="/city.js"></script>
+</body>
+</html>

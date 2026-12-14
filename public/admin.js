@@ -1,8 +1,7 @@
 const ADMIN_STATUS_OVERRIDES_KEY = 'dirtfree_admin_status_overrides';
 
-const ADMIN_CITIES = ['Ahmedabad', 'Betul', 'Chennai', 'Ghaziabad', 'Indore'];
-
 let adminOrders = [];
+let adminCities = [];
 let hasStatusColumn = false;
 let statusOverrides = JSON.parse(localStorage.getItem(ADMIN_STATUS_OVERRIDES_KEY) || '{}');
 
@@ -77,11 +76,18 @@ function renderSummary(orders) {
 function buildCityOptions(orders) {
   const cityFilter = document.getElementById('cityFilter');
   const orderCities = orders.map(order => (order.location || 'Unknown').trim());
-  const cities = Array.from(new Set([...ADMIN_CITIES, ...orderCities])).sort();
+  const options = new Map(adminCities.map((city) => [city.slug, city.name]));
+  orderCities.forEach((location) => {
+    const city = adminCities.find((item) => item.slug === location || item.name.toLowerCase() === location.toLowerCase());
+    if (!options.has(location)) options.set(location, city?.name || location);
+  });
   const currentValue = cityFilter.value;
 
-  cityFilter.innerHTML = '<option value="all">All cities</option>' + cities.map(city => `<option value="${city}">${city}</option>`).join('');
-  cityFilter.value = cities.includes(currentValue) ? currentValue : 'all';
+  cityFilter.innerHTML = '<option value="all">All cities</option>' + Array.from(options.entries())
+    .sort((first, second) => first[1].localeCompare(second[1]))
+    .map(([value, label]) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`)
+    .join('');
+  cityFilter.value = options.has(currentValue) ? currentValue : 'all';
 }
 
 function showLoginError(message) {
@@ -212,6 +218,17 @@ function normalizeLocationValue(value) {
   return normalized === 'all locations' ? 'all' : normalized;
 }
 
+function buildAdminCityOptions() {
+  const citySelect = document.getElementById('serviceLocation');
+  if (!citySelect) return;
+
+  const currentValue = citySelect.value;
+  const activeCities = adminCities.filter((city) => city.active);
+  citySelect.innerHTML = '<option value="">Select a city</option><option value="all">All locations</option>' +
+    activeCities.map((city) => `<option value="${escapeHtml(city.slug)}">${escapeHtml(city.name)}</option>`).join('');
+  citySelect.value = [...activeCities.map((city) => city.slug), 'all'].includes(currentValue) ? currentValue : 'all';
+}
+
 function getServiceFormValues() {
   const priceValue = document.getElementById('servicePrice').value;
   return {
@@ -263,7 +280,7 @@ function buildServiceLocationOptions(services) {
 
   const locations = Array.from(new Set([
     ...services.map(service => normalizeLocationValue(service.location)).filter(Boolean),
-    ...ADMIN_CITIES.map(city => normalizeLocationValue(city))
+    ...adminCities.filter(city => city.active).map(city => city.slug)
   ])).sort();
 
   const currentValue = serviceLocationFilter || 'all';
@@ -274,6 +291,176 @@ function buildServiceLocationOptions(services) {
 
   filterNode.value = locations.includes(currentValue) ? currentValue : 'all';
   serviceLocationFilter = filterNode.value;
+}
+
+function showCityFormMessage(message, type = 'info') {
+  const messageNode = document.getElementById('cityFormMessage');
+  if (!messageNode) return;
+  messageNode.textContent = message;
+  messageNode.className = `service-form-message service-form-${type}`;
+}
+
+function clearCityForm() {
+  document.getElementById('cityId').value = '';
+  document.getElementById('cityNameInput').value = '';
+  document.getElementById('citySlugInput').value = '';
+  document.getElementById('cityDescriptionInput').value = '';
+  document.getElementById('cityLatitudeInput').value = '';
+  document.getElementById('cityLongitudeInput').value = '';
+  document.getElementById('cityHeroImageInput').value = '';
+  document.getElementById('cityActiveInput').checked = true;
+  document.getElementById('citySlugInput').dataset.manuallyEdited = '';
+  document.getElementById('citySlugInput').readOnly = false;
+  showCityFormMessage('');
+}
+
+function populateCityForm(city) {
+  document.getElementById('cityId').value = city.id;
+  document.getElementById('cityNameInput').value = city.name || '';
+  document.getElementById('citySlugInput').value = city.slug || '';
+  document.getElementById('citySlugInput').readOnly = true;
+  document.getElementById('cityDescriptionInput').value = city.description || '';
+  document.getElementById('cityLatitudeInput').value = city.latitude ?? '';
+  document.getElementById('cityLongitudeInput').value = city.longitude ?? '';
+  document.getElementById('cityHeroImageInput').value = city.hero_image || '';
+  document.getElementById('cityActiveInput').checked = city.active !== false;
+  showCityFormMessage(`Editing ${city.name}.`, 'info');
+  document.getElementById('cityForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderCityList() {
+  const cityList = document.getElementById('cityListAdmin');
+  if (!cityList) return;
+
+  if (!adminCities.length) {
+    cityList.innerHTML = '<div class="no-orders">No cities found. Add one to get started.</div>';
+    return;
+  }
+
+  cityList.innerHTML = adminCities.map((city) => `
+    <article class="service-item-card">
+      <div class="service-item-summary">
+        <div>
+          <p class="service-item-label">${escapeHtml(city.slug)}</p>
+          <h4>${escapeHtml(city.name)}</h4>
+        </div>
+        <div class="service-item-meta">
+          <span>${Number(city.latitude).toFixed(4)}, ${Number(city.longitude).toFixed(4)}</span>
+          <span>${city.active ? 'Active' : 'Inactive'}</span>
+        </div>
+      </div>
+      <div class="service-item-actions">
+        <button type="button" class="card-btn small" data-city-action="edit" data-city-id="${city.id}">Edit</button>
+        <button type="button" class="card-btn secondary small" data-city-action="toggle" data-city-id="${city.id}">${city.active ? 'Deactivate' : 'Activate'}</button>
+      </div>
+    </article>
+  `).join('');
+
+  cityList.querySelectorAll('[data-city-action]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const city = adminCities.find((item) => String(item.id) === button.dataset.cityId);
+      if (!city) return;
+      if (button.dataset.cityAction === 'edit') {
+        populateCityForm(city);
+      } else {
+        updateCity(city.id, { active: !city.active });
+      }
+    });
+  });
+}
+
+async function loadCities() {
+  const cityList = document.getElementById('cityListAdmin');
+  if (cityList) cityList.innerHTML = '<div class="no-orders">Loading cities…</div>';
+
+  if (!window.supabase) {
+    if (cityList) cityList.innerHTML = '<div class="no-orders">Supabase is not initialized.</div>';
+    return false;
+  }
+
+  try {
+    const { data, error } = await window.supabase
+      .from('cities')
+      .select('id, name, slug, description, latitude, longitude, hero_image, active')
+      .order('name', { ascending: true });
+
+    if (error) throw error;
+
+    adminCities = Array.isArray(data) ? data : [];
+    window.cityDirectory.clearActiveCitiesCache();
+    buildAdminCityOptions();
+    buildCityOptions(adminOrders);
+    buildServiceLocationOptions(adminServices);
+    renderCityList();
+    document.getElementById('cityCount').textContent = adminCities.filter((city) => city.active).length;
+    return true;
+  } catch (error) {
+    if (cityList) cityList.innerHTML = `<div class="no-orders">Unable to load cities: ${escapeHtml(error.message)}</div>`;
+    console.error('City list load failed:', error);
+    return false;
+  }
+}
+
+async function updateCity(cityId, changes) {
+  try {
+    const { error } = await window.supabase.from('cities').update(changes).eq('id', cityId);
+    if (error) throw error;
+
+    if (!await loadCities()) {
+      showCityFormMessage('City updated, but the city list could not be refreshed.', 'warning');
+      return;
+    }
+    showCityFormMessage('City updated.', 'success');
+  } catch (error) {
+    showCityFormMessage(`Unable to update city: ${error.message}`, 'warning');
+    console.error('City update failed:', error);
+  }
+}
+
+async function handleCityFormSubmit(event) {
+  event.preventDefault();
+  const id = document.getElementById('cityId').value;
+  const name = document.getElementById('cityNameInput').value.trim();
+  const slug = window.cityDirectory.slugifyCityName(document.getElementById('citySlugInput').value);
+  const latitude = Number(document.getElementById('cityLatitudeInput').value);
+  const longitude = Number(document.getElementById('cityLongitudeInput').value);
+
+  if (!name || !slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    showCityFormMessage('Enter a city name and a valid URL slug.', 'warning');
+    return;
+  }
+  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90
+    || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+    showCityFormMessage('Enter valid latitude (-90 to 90) and longitude (-180 to 180).', 'warning');
+    return;
+  }
+
+  const payload = {
+    name,
+    slug,
+    description: document.getElementById('cityDescriptionInput').value.trim(),
+    latitude,
+    longitude,
+    hero_image: document.getElementById('cityHeroImageInput').value.trim() || null,
+    active: document.getElementById('cityActiveInput').checked
+  };
+
+  try {
+    const result = id
+      ? await window.supabase.from('cities').update(payload).eq('id', id)
+      : await window.supabase.from('cities').insert(payload);
+    if (result.error) throw result.error;
+
+    clearCityForm();
+    if (!await loadCities()) {
+      showCityFormMessage(`${name} was saved, but the city list could not be refreshed.`, 'warning');
+      return;
+    }
+    showCityFormMessage(`${name} saved. Active cities now appear on the homepage.`, 'success');
+  } catch (error) {
+    showCityFormMessage(`Unable to save city: ${error.message}`, 'warning');
+    console.error('City save failed:', error);
+  }
 }
 
 function buildServiceTitleOptions(services) {
@@ -770,6 +957,17 @@ function initAdminDashboard() {
   document.getElementById('adminLogoutBtn').addEventListener('click', handleAdminLogout);
   document.getElementById('serviceForm').addEventListener('submit', handleServiceFormSubmit);
   document.getElementById('serviceFormReset').addEventListener('click', clearServiceForm);
+  document.getElementById('cityForm').addEventListener('submit', handleCityFormSubmit);
+  document.getElementById('cityFormReset').addEventListener('click', clearCityForm);
+  document.getElementById('cityNameInput').addEventListener('input', (event) => {
+    const slugInput = document.getElementById('citySlugInput');
+    if (!slugInput.dataset.manuallyEdited) {
+      slugInput.value = window.cityDirectory.slugifyCityName(event.target.value);
+    }
+  });
+  document.getElementById('citySlugInput').addEventListener('input', (event) => {
+    event.target.dataset.manuallyEdited = 'true';
+  });
   document.getElementById('serviceLocationFilter')?.addEventListener('change', (event) => {
     serviceLocationFilter = event.target.value;
     renderServiceList(adminServices);
@@ -779,6 +977,7 @@ function initAdminDashboard() {
     renderServiceList(adminServices);
   });
   bindAdminTabs();
+  loadCities();
   loadOrders();
   loadServices();
 }

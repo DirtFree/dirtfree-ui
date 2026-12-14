@@ -2522,6 +2522,26 @@ body {
     padding: 76px 5%;
 }
 
+.city-page-error {
+    width: min(92%, 760px);
+    margin: 48px auto;
+    padding: 20px 24px;
+    border: 1px solid #fecaca;
+    border-radius: 14px;
+    background: #fff7f7;
+    color: #991b1b;
+    font-weight: 600;
+}
+
+.booking-section .city-services-container {
+    flex-wrap: wrap;
+}
+
+.city-services-container .city-service-card {
+    flex: 1 1 220px;
+    max-width: 320px;
+}
+
 .booking-card {
     width: 240px;
     height: 360px;
@@ -3883,6 +3903,14 @@ main-header.is-on-dark {
 .service-manager {
     display: grid;
     gap: 24px;
+}
+
+.city-tutorial-image {
+    display: block;
+    width: min(100%, 960px);
+    height: auto;
+    margin: 0 auto;
+    border-radius: 20px;
 }
 
 .service-manager-toolbar {

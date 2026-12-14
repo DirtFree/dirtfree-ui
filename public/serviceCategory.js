@@ -2,7 +2,12 @@
 
 let SERVICE_CATALOG = {};
 let SERVICE_LOCATIONS = [];
-const KNOWN_CITIES = ['ahmedabad', 'betul', 'chennai', 'ghaziabad', 'indore'];
+let KNOWN_CITIES = [];
+
+async function loadKnownCities() {
+  const cities = await window.cityDirectory.getActiveCities();
+  KNOWN_CITIES = cities.map((city) => city.slug);
+}
 
 // Get current location from URL, data attribute, session storage, or known locations
 function getCurrentLocation() {
@@ -98,19 +103,19 @@ function getDefaultServiceImage(serviceName) {
     return 'Images/sofa-cleaning.svg';
   }
   if (normalizedName.includes('washroom') || normalizedName.includes('bathroom')) {
-    return 'Images/Kitchen.jpg';
+    return 'Images/washroom.jpg';
   }
   if (normalizedName.includes('kitchen')) {
-    return 'Images/Car.jpg';
+    return 'Images/Kitchen.jpg';
   }
   if (normalizedName.includes('flat') || normalizedName.includes('home cleaning')) {
     return 'Images/DF.jpg';
   }
   if (normalizedName.includes('car')) {
-    return 'Images/WT.jpg';
+    return 'Images/Car.jpg';
   }
   if (normalizedName.includes('tank')) {
-    return 'Images/flat.jpg';
+    return 'Images/WT.jpg';
   }
   if (normalizedName.includes('add-on')) {
     return 'Images/add-on-services.svg';
@@ -385,6 +390,14 @@ function showLocationPickerModal() {
 async function initServiceCategory(containerId, selectedService = null) {
   const container = document.getElementById(containerId);
   if (!container) return;
+
+  try {
+    await loadKnownCities();
+  } catch (error) {
+    container.innerHTML = `<div class="service-loading-error"><p>${error.message}</p></div>`;
+    console.error('Could not load service cities:', error);
+    return;
+  }
 
   const currentLocation = getCurrentLocation();
   if (!currentLocation) {
