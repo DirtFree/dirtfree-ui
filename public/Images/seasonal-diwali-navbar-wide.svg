@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="80" viewBox="0 0 1440 80" preserveAspectRatio="xMidYMid meet">
+  <path d="M0 75h1440" stroke="#c69439" stroke-width="1" opacity=".18"/>
+  <g fill="none" stroke="#c69439" stroke-width="1.15" opacity=".26">
+    <g transform="translate(405 40)">
+      <circle r="19"/><circle r="12"/>
+      <path d="M0-28v7m0 42v7m28-28h-7m-42 0h-7M20-20l-5 5m-30 30-5 5m40 0-5-5m-30-30-5-5M0-17c4 5 4 12 0 17-4-5-4-12 0-17Zm17 17C12 4 5 4 0 0c5-4 12-4 17 0Z"/>
+    </g>
+    <g transform="translate(1115 40) scale(.82)">
+      <circle r="19"/><circle r="12"/>
+      <path d="M0-28v7m0 42v7m28-28h-7m-42 0h-7M20-20l-5 5m-30 30-5 5m40 0-5-5m-30-30-5-5M0-17c4 5 4 12 0 17-4-5-4-12 0-17Zm17 17C12 4 5 4 0 0c5-4 12-4 17 0Z"/>
+    </g>
+  </g>
+  <g transform="translate(1310 42)" opacity=".42">
+    <path d="M-25 2c3 15 15 22 25 22S22 17 25 2c-9 6-41 6-50 0Z" fill="#bd7d2c"/>
+    <path d="M0-20c-1 5-6 8-6 12a6 6 0 0 0 12 0c0-4-5-7-6-12Z" fill="#efa942"/>
+    <path d="M-15 8c9 5 21 5 30 0M-10 28h20" fill="none" stroke="#e9bb62" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+</svg>

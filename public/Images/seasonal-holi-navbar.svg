@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 80" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="80" viewBox="0 0 480 80" preserveAspectRatio="xMidYMid meet">
   <path d="M-20 18c63-18 111 19 177 6s115-24 183-3 100 8 160-7" fill="none" stroke="#df6682" stroke-width="18" opacity=".09"/>
   <path d="M-10 67c69-25 115-4 178-17s125-2 188 13 93 9 144-8" fill="none" stroke="#5aa9cf" stroke-width="16" opacity=".08"/>
   <path d="M39 2c54 22 89 15 132 3m133 71c50-18 94-17 141 0" fill="none" stroke="#55a986" stroke-width="11" opacity=".09"/>

@@ -242,6 +242,23 @@ html[data-seasonal-theme='holi'] .main-header {
   background-size:auto 100%;
   box-shadow:0 2px 14px rgba(108,69,126,.07);
 }
+@media (min-width:761px) {
+  html[data-seasonal-theme='christmas'] .main-header {
+    background-image:url('/Images/seasonal-christmas-navbar-wide.svg');
+    background-repeat:no-repeat;
+    background-size:cover;
+  }
+  html[data-seasonal-theme='diwali'] .main-header {
+    background-image:url('/Images/seasonal-diwali-navbar-wide.svg');
+    background-repeat:no-repeat;
+    background-size:cover;
+  }
+  html[data-seasonal-theme='holi'] .main-header {
+    background-image:url('/Images/seasonal-holi-navbar-wide.svg');
+    background-repeat:no-repeat;
+    background-size:cover;
+  }
+}
 .seasonal-nav-art {
   display:none;
   position:absolute;

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="80" viewBox="0 0 1440 80" preserveAspectRatio="xMidYMid meet">
+  <path d="M0 68c150-10 284 2 432-5s258 2 409-4 344 3 599-8v29H0Z" fill="#dbeaf1" opacity=".25"/>
+  <path d="M0 75c190-7 316 2 496-3s333 0 489-4 295 1 455-5v17H0Z" fill="#f2f8fb" opacity=".62"/>
+  <g fill="#527b68" opacity=".1">
+    <path transform="translate(235)" d="m0 76 16-33 16 33Zm9-14 7-14 7 14Zm7 14v4"/>
+    <path transform="translate(735) scale(.8)" d="m0 76 16-33 16 33Zm9-14 7-14 7 14Zm7 14v4"/>
+    <path transform="translate(1195) scale(1.05)" d="m0 76 16-33 16 33Zm9-14 7-14 7 14Zm7 14v4"/>
+  </g>
+  <g fill="none" stroke="#92b6c8" stroke-width=".8" opacity=".16">
+    <path d="M0 17c154 11 267-9 431 0s258 11 406 1 353-8 603 1"/>
+    <path d="M0 25c137 7 239-6 361 0m374 2c147 8 266-8 422 0m95 0c71 2 123-3 188-1"/>
+  </g>
+  <g fill="none" stroke="#7899ab" stroke-width="1" stroke-linecap="round" opacity=".36">
+    <g transform="translate(470 13)">
+      <path d="M0-8V8m-7-4 14 8m-14 0L7-4M0-5l-2-2m2 2 2-2m-2 12-2 2m2-2 2 2"/>
+    </g>
+    <g transform="translate(935 66) scale(.7)">
+      <path d="M0-8V8m-7-4 14 8m-14 0L7-4M0-5l-2-2m2 2 2-2m-2 12-2 2m2-2 2 2"/>
+    </g>
+    <g transform="translate(1325 12) scale(.82)">
+      <path d="M0-8V8m-7-4 14 8m-14 0L7-4M0-5l-2-2m2 2 2-2m-2 12-2 2m2-2 2 2"/>
+    </g>
+  </g>
+</svg>
