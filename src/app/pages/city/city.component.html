@@ -1,0 +1,81 @@
+@if (loading) {
+  <p class="city-page-error app-city-status">Loading city…</p>
+} @else if (error) {
+  <p class="city-page-error app-city-status" role="alert">{{ error }}</p>
+} @else if (city) {
+  <section class="city-hero" [style.background-image]="heroBackground">
+    <div class="city-hero-shade"></div>
+    <div class="city-hero-inner">
+      <div class="city-location-pill"><span aria-hidden="true">⌖</span><span>{{ city.name }}</span></div>
+      <div class="city-hero-copy">
+        <span class="city-kicker">Professional cleaning at your doorstep</span>
+        <h1>Home services in<br><span>{{ city.name }}</span></h1>
+        <p>{{ city.description || 'Professional home cleaning services across ' + city.name + '.' }}</p>
+        <a [routerLink]="['/service']" [queryParams]="{ location: city.slug }" class="city-hero-action">Explore services <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="city-hero-trust">
+        <div><strong>4.9★</strong><span>Customer rating</span></div>
+        <div><strong>Verified</strong><span>Professionals</span></div>
+        <div><strong>Transparent</strong><span>Fixed pricing</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="city-services-section">
+    <div class="city-section-inner">
+      <div class="city-section-heading">
+        <div><span class="city-section-kicker">What we offer</span><h2>Popular services in {{ city.name }}</h2></div>
+        <p>Choose a service to compare options, transparent prices, and available cleaning packages.</p>
+      </div>
+      <div class="city-service-grid">
+        @for (service of services; track service.category) {
+          <a class="city-service-card" [routerLink]="['/service']" [queryParams]="{ service: service.category, location: city.slug }">
+            <div class="city-service-image" [style.background-image]="'url(' + service.image + ')'">
+              <span class="city-service-arrow" aria-hidden="true">↗</span>
+            </div>
+            <div class="city-service-copy">
+              <h3>{{ service.title }}</h3>
+              <p>{{ service.description }}</p>
+              <div class="city-service-price">
+                <span>{{ service.price === null ? 'Custom quote' : 'Starting at ₹' + service.price }}</span>
+                <strong>View options →</strong>
+              </div>
+            </div>
+          </a>
+        } @empty {
+          <p class="city-services-empty">Services are not available for this city yet. Please check back soon.</p>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="city-promise-section">
+    <div class="city-promise-inner">
+      <div class="city-promise-copy">
+        <span class="city-section-kicker">The DirtFree promise</span>
+        <h2>Reliable service.<br>Beautifully simple.</h2>
+        <p>Every booking is designed around clear pricing, trained professionals, and a spotless finish.</p>
+      </div>
+      <div class="city-promise-grid">
+        <article><span>✓</span><h3>Verified professionals</h3><p>Experienced, trained, and background-checked.</p></article>
+        <article><span>₹</span><h3>Transparent pricing</h3><p>Know the price before you book.</p></article>
+        <article><span>♻</span><h3>Safe products</h3><p>Eco-conscious cleaning care for your home.</p></article>
+        <article><span>↺</span><h3>Service assurance</h3><p>We work until the job is done right.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="city-location-section" id="location">
+    <div class="city-location-inner">
+      <div class="city-location-copy">
+        <span class="city-section-kicker">Service coverage</span>
+        <h2>Our location in {{ city.name }}</h2>
+        <p>Explore the service area and open the exact location in Google Maps.</p>
+        <a [href]="mapLink" target="_blank" rel="noopener">Open in Google Maps <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="city-map-frame">
+        <iframe [src]="mapEmbed" [title]="'DirtFree ' + city.name + ' location map'" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </section>
+}

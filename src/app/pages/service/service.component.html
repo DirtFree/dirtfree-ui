@@ -1,0 +1,137 @@
+<section class="service-page-content">
+  <div class="container">
+    <a routerLink="/" class="page-back-link" aria-label="Back to home">← <span>Back to home</span></a>
+    <div class="service-page-top">
+      <div class="service-heading">
+        <span class="badge-alt">DirtFree services</span>
+        <h1>Choose a service</h1>
+        <p>Select a city and add the cleaning option that fits your needs.</p>
+      </div>
+      <aside class="cart-top-sidebar">
+        <div class="cart-info-card">
+          <div class="cart-info-header"><h3 class="cart-info-title">Your Cart</h3><span class="cart-count-badge">{{ cartCount }}</span></div>
+          <div class="cart-items-display">
+            @for (item of cartItems; track item.key) {
+              <div class="cart-item-mini">
+                <div class="cart-item-mini-info">
+                  <div class="cart-item-mini-service">{{ item.name }}</div>
+                  <div class="cart-item-mini-tier">{{ item.tier }}</div>
+                  <div class="cart-item-mini-price">{{ item.price === null ? 'Custom quote × ' + item.quantity : '₹' + item.price + ' × ' + item.quantity }}</div>
+                </div>
+                <button type="button" class="cart-item-mini-remove" aria-label="Remove item" (click)="removeFromCart(item)">×</button>
+              </div>
+            } @empty {
+              <p class="empty-cart-text">No items yet</p>
+            }
+          </div>
+          <div class="cart-info-footer">
+            <div class="cart-total-row">
+              <span>{{ hasCustomQuote ? 'Estimated total:' : 'Total:' }}</span>
+              <span class="cart-total-amount">{{ hasCustomQuote ? (cartTotal ? '₹' + cartTotal + ' + quote' : 'Quote required') : '₹' + cartTotal }}</span>
+            </div>
+            @if (cartItems.length) { <a routerLink="/booking" class="card-btn cat-go-to-cart">Go to cart</a> }
+          </div>
+        </div>
+        <div class="cat-trust-card">
+          <div class="cat-trust-header"><h4>DirtFree Promise</h4></div>
+          <ul class="cat-trust-list">
+            <li><span class="cat-trust-check">✓</span>Verified Professionals</li>
+            <li><span class="cat-trust-check">✓</span>Safe Chemicals</li>
+            <li><span class="cat-trust-check">✓</span>Superior Results</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    @if (error) { <p class="service-loading-error" role="alert">{{ error }}</p> }
+
+    @if (!location) {
+      <div class="service-city-picker">
+        <label for="serviceCity">Choose city</label>
+        <select id="serviceCity" (change)="changeCity($event)">
+          <option value="">Select a city</option>
+          @for (city of cities; track city.slug) { <option [value]="city.slug">{{ city.name }}</option> }
+        </select>
+      </div>
+    }
+
+    @if (location && categories.length) {
+      <section class="cat-section">
+        <div class="cat-layout">
+          <aside class="cat-sidebar">
+            <div class="cat-sidebar-header">Select a service</div>
+            <nav class="cat-sidebar-nav">
+              @for (category of categories; track category) {
+                <button type="button" class="cat-sidebar-item" [class.active]="selectedCategory === category" (click)="selectCategory(category)">
+                  <span class="cat-sidebar-label">{{ categoryTitle(category) }}</span>
+                </button>
+              }
+            </nav>
+          </aside>
+
+          <div class="cat-main">
+            <h2 class="cat-main-title">{{ categoryTitle(selectedCategory) }}</h2>
+            <div class="cat-tier-list">
+              @for (service of selectedServices; track service.id || service.category + service.tier) {
+                <article class="cat-tier-card">
+                  <div class="cat-tier-info">
+                    @if (service.badge) { <div class="cat-tier-badge"><span class="cat-badge-bestseller">{{ service.badge }}</span></div> }
+                    <h3 class="cat-tier-name">{{ service.tier }}</h3>
+                    <div class="cat-tier-rating">
+                      <span class="cat-rating-stars">★ {{ service.rating ?? 4.8 }}</span>
+                      <span class="cat-rating-count">({{ service.reviews || '1K' }} reviews)</span>
+                    </div>
+                    <div class="cat-tier-price-row">
+                      <span class="cat-tier-price">{{ service.price === null ? 'Custom Quote' : '₹' + service.price }}</span>
+                      <span class="cat-tier-duration">• {{ service.duration || '60 mins' }}</span>
+                    </div>
+                    <p class="cat-tier-features">{{ service.description || service.details_summary || 'Professional cleaning by trusted local experts.' }}</p>
+                    <button type="button" class="cat-tier-details-btn" (click)="openDetails(service)">View details</button>
+                  </div>
+                  <div class="cat-tier-action">
+                    <div class="cat-tier-image-wrapper">
+                      <img [src]="imageFor(service.category, service.image)" [alt]="service.tier" class="cat-tier-image" loading="lazy" decoding="async">
+                      <div class="cat-cart-control" [class.has-items]="cartItemFor(service)">
+                        @if (cartItemFor(service); as item) {
+                          <button type="button" class="cat-qty-btn" aria-label="Decrease quantity" (click)="decrement(service)">−</button>
+                          <span class="cat-qty-count">{{ item.quantity }}</span>
+                          <button type="button" class="cat-qty-btn" aria-label="Increase quantity" (click)="increment(service)">+</button>
+                        } @else {
+                          <button type="button" class="cat-add-btn" (click)="addToCart(service)">Add</button>
+                        }
+                      </div>
+                    </div>
+
+                  </div>
+                </article>
+              }
+            </div>
+          </div>
+
+
+        </div>
+      </section>
+    } @else if (!loading && location && !error) {
+      <p class="service-loading-error">No services are available in {{ cityName }} yet. Please check back soon.</p>
+    }
+
+    @if (detailService; as service) {
+      <div class="cat-details-modal is-open" role="dialog" aria-modal="true" aria-labelledby="catDetailsTitle" (click)="closeDetails()">
+        <div class="cat-details-backdrop"></div>
+        <div class="cat-details-dialog" (click)="$event.stopPropagation()">
+          <button class="cat-details-close" type="button" aria-label="Close details" (click)="closeDetails()">×</button>
+          <h3 class="cat-details-title" id="catDetailsTitle">{{ service.tier }}</h3>
+          <p class="cat-details-summary">{{ service.details_summary || service.description }}</p>
+          <div class="cat-details-section">
+            <h4 class="cat-details-section-title cat-details-section-title-included">What's Included</h4>
+            <ul class="cat-details-list">@for (item of service.included || []; track item) { <li>{{ item }}</li> }</ul>
+          </div>
+          <div class="cat-details-section">
+            <h4 class="cat-details-section-title cat-details-section-title-excluded">Not Included</h4>
+            <ul class="cat-details-list">@for (item of service.excluded || []; track item) { <li>{{ item }}</li> }</ul>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>

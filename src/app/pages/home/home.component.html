@@ -1,0 +1,161 @@
+<section class="hero-section" data-nav-theme="dark">
+  <div class="hero-overlay"></div>
+  <div class="hero-shell">
+    <div class="hero-content">
+      <span class="badge">✦ Professional cleaning at your doorstep</span>
+      <h1>Home services,<br><span class="text-green">made effortless.</span></h1>
+      <p class="hero-desc">Trusted professionals, transparent pricing, and convenient slots—all in one place.</p>
+      <div class="marketplace-search-wrap">
+        <form class="marketplace-search" (ngSubmit)="searchServices()">
+          <span aria-hidden="true">⌕</span>
+          <input name="homeSearch" [(ngModel)]="searchQuery" type="search" autocomplete="off" placeholder="Search for a cleaning service" aria-label="Search for a cleaning service" aria-autocomplete="list" aria-controls="home-search-results" [attr.aria-expanded]="searchSuggestionsOpen && !!searchQuery.trim()" (focus)="searchSuggestionsOpen = true" (keydown.escape)="searchSuggestionsOpen = false">
+          <button type="submit">Search</button>
+        </form>
+        @if (searchSuggestionsOpen && searchQuery.trim()) {
+          <div class="search-suggestions" id="home-search-results">
+            @if (serviceCards.length) {
+              @for (service of matchingServiceCards; track service.id || service.category + service.tier) {
+                <button type="button" class="search-suggestion" (click)="selectSearchService(service)">
+                  <span class="search-suggestion-copy">
+                    <strong>{{ service.tier || service.title || service.name }}</strong>
+                    <small>{{ service.title || service.category }}{{ service.description ? ' · ' + service.description : '' }}</small>
+                  </span>
+                  <span class="search-suggestion-price">{{ service.price === null ? 'Custom quote' : 'From ₹' + service.price }}</span>
+                </button>
+              } @empty {
+                <p class="search-suggestions-empty">No matching services found.</p>
+              }
+            } @else {
+              <p class="search-suggestions-empty">Loading services…</p>
+            }
+          </div>
+        }
+      </div>
+      <div class="city-quick-links">
+        <p>Popular cities</p>
+        <div class="city-tags">
+          @for (city of cities; track city.slug) {
+            <a class="city-btn" [routerLink]="['/city', city.slug]" (click)="selectCity(city)">{{ city.name }}</a>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="marketplace-panel">
+      <div class="marketplace-panel-head">
+        <div><span>Home services</span><h2>What do you need?</h2></div>
+        <span class="marketplace-rating">★ 4.9</span>
+      </div>
+      <div class="marketplace-grid">
+        @for (service of serviceCards; track service.category) {
+          <a [routerLink]="['/service']" [queryParams]="serviceQuery(service.category)" class="marketplace-category">
+            <span class="marketplace-category-image" [style.background-image]="'url(' + service.image + ')'"></span>
+            <span>{{ service.title }}</span>
+          </a>
+        } @empty {
+          <p class="marketplace-loading">Loading service categories…</p>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="promise-strip" aria-label="DirtFree promises">
+  <div><span>✓</span><strong>Verified professionals</strong><small>Background checked</small></div>
+  <div><span>₹</span><strong>Transparent pricing</strong><small>No hidden charges</small></div>
+  <div><span>♻</span><strong>Safe products</strong><small>Eco-conscious care</small></div>
+  <div><span>↺</span><strong>Service assurance</strong><small>We make it right</small></div>
+</section>
+
+@if (error) { <p class="app-error" role="alert">{{ error }}</p> }
+
+<section id="services" class="services-section">
+  <div class="services-container">
+    <div class="services-header">
+      <div class="header-left"><span class="badge-alt">What We Offer</span><h2 class="section-title">Our Services</h2></div>
+      <div class="header-right"><p class="section-subtitle">Tailored cleaning solutions for every need. From regular maintenance to deep cleaning, we've got you covered.</p></div>
+    </div>
+    <div class="services-grid">
+      @for (service of serviceCards; track service.category) {
+        <a class="service-card app-service-card" [routerLink]="['/service']" [queryParams]="serviceQuery(service.category)">
+          <div class="card-img" [style.background-image]="'url(' + service.image + ')'"></div>
+          <div class="card-body">
+            <h3>{{ service.title }}</h3>
+            <p>{{ service.description }}</p>
+            <div class="card-footer">{{ service.price === null ? 'View service options' : 'Starting at ₹' + service.price }}</div>
+          </div>
+        </a>
+      } @empty {
+        <p class="app-empty">Loading services…</p>
+      }
+    </div>
+  </div>
+</section>
+
+<section id="cities" class="location-map-section app-city-section">
+  <div class="location-map-inner">
+    <span class="location-map-tag">Where we work</span>
+    <h2 class="location-map-title">Available Cities</h2>
+    <div class="city-tags">
+      @for (city of cities; track city.slug; let index = $index) {
+        <a class="city-btn available-city-float" [style.animation-delay.ms]="index * 140" [routerLink]="['/city', city.slug]" (click)="selectCity(city)">{{ city.name }}</a>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="about-section" id="about">
+  <div class="about-container">
+    <div class="about-top">
+      <div class="about-text">
+        <span class="sub-title">About DirtFree</span>
+        <h2>Cleaning Excellence <span class="highlight">Since 2026</span> — Your Trusted Partner</h2>
+        <p>We started with a simple mission: to provide exceptional cleaning services that families and businesses can rely on. Today, we're proud to be the trusted choice for hundreds of satisfied customers.</p>
+        <p>Our team of professional cleaners is thoroughly vetted, trained, and equipped with the best eco-friendly products. We don't just clean — we care for your space as if it were our own.</p>
+      </div>
+      <div class="about-features">
+        <div class="feature-card"><div class="feature-icon" aria-hidden="true">♻</div><span>Eco Products</span></div>
+        <div class="feature-card"><div class="feature-icon" aria-hidden="true">◷</div><span>On-Time Service</span></div>
+        <div class="feature-card"><div class="feature-icon" aria-hidden="true">✓</div><span>Fully Insured</span></div>
+        <div class="feature-card"><div class="feature-icon" aria-hidden="true">★</div><span>5-Star Quality</span></div>
+      </div>
+    </div>
+    <div class="about-stats">
+      <div class="stat-item"><h3>500+</h3><p>Homes Cleaned</p></div>
+      <div class="stat-item"><h3>20+</h3><p>Expert Cleaners</p></div>
+      <div class="stat-item"><h3>99%</h3><p>Satisfaction Rate</p></div>
+      <div class="stat-item"><h3>4.9</h3><p>Average Rating</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="reviews-section" id="reviews">
+  <div class="reviews-container">
+    <div class="reviews-header"><span class="badge-green">⭐ Reviews</span><h2>What Our Clients Say About Us</h2></div>
+    <div class="app-testimonial-grid">
+      <article class="testimonial-card"><div class="review-score">★★★★★</div><p class="quote">“DirtFree transformed my home! Their attention to detail is incredible.”</p><div class="name-meta"><h3>Kamal Kyada</h3><span>Ahmedabad</span></div></article>
+      <article class="testimonial-card"><div class="review-score">★★★★★</div><p class="quote">“Their weekly service has been a game-changer for my sanity!”</p><div class="name-meta"><h3>Dharni Bhrambhatt</h3><span>Chennai</span></div></article>
+      <article class="testimonial-card"><div class="review-score">★★★★★</div><p class="quote">“Commercial cleaning service is reliable and professional!”</p><div class="name-meta"><h3>Rajesh Patel</h3><span>Ghaziabad</span></div></article>
+    </div>
+    <div class="reviews-stats">
+      <div class="stat"><strong>4.9★</strong><span>Avg Rating</span></div>
+      <div class="stat"><strong>500+</strong><span>Reviews</span></div>
+      <div class="stat"><strong>99%</strong><span>Satisfaction</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="faq-section">
+  <div class="faq-container">
+    <div class="faq-header"><span class="badge-faq">FAQ</span><h2>Frequently Asked Questions</h2></div>
+    <div class="faq-accordion">
+      @for (faq of faqs; track faq.question; let index = $index) {
+        <article class="faq-item" [class.active]="openFaqIndex === index">
+          <button type="button" class="faq-question app-faq-question" (click)="toggleFaq(index)" [attr.aria-expanded]="openFaqIndex === index">
+            <span>{{ faq.question }}</span><span class="faq-icon"></span>
+          </button>
+          <div class="faq-answer" [style.max-height]="openFaqIndex === index ? '200px' : '0'"><p>{{ faq.answer }}</p></div>
+        </article>
+      }
+    </div>
+  </div>
+</section>

@@ -1,4 +1,4 @@
--- Create the city directory used by the homepage, admin dashboard, and city.html.
+-- Create the city directory used by the homepage, admin dashboard, and city routes.
 -- Run this in the Supabase SQL Editor before using city management.
 
 create table if not exists public.cities (

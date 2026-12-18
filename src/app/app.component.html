@@ -1,0 +1,235 @@
+@if (!isAdminRoute) {
+  <header class="main-header">
+    <div class="header-container app-header">
+      <a routerLink="/" class="logo-link" aria-label="DirtFree home">
+        <div class="logo">
+          <div class="logo-text"><span class="logo-dirt">DIRT</span><span class="logo-free">FREE</span></div>
+          <div class="logo-tagline">PERFECT SAFAI, HAR BAAR</div>
+        </div>
+        <span class="seasonal-nav-art" aria-hidden="true">
+          <svg class="seasonal-nav-art-christmas" viewBox="0 0 48 48">
+            <path d="M24 5 14 18h6L10 29h10l-7 10h22l-7-10h10L28 18h6L24 5Z" fill="#28714f"/>
+            <path d="M21 39h6" stroke="#755642" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="m24 2 1.4 2.8 3.1.4-2.2 2.1.5 3.1L24 6.9l-2.8 1.5.5-3.1-2.2-2.1 3.1-.4L24 2Z" fill="#d9a83b"/>
+            <circle cx="21" cy="21" r="1.7" fill="#d84f55"/>
+            <circle cx="28" cy="27" r="1.7" fill="#e2bb53"/>
+            <rect x="31" y="32" width="9" height="7" rx="1" fill="#bf5261"/>
+            <path d="M35.5 32v7m-4.5-3.5h9" stroke="#fff1d2" stroke-width="1.2"/>
+          </svg>
+          <svg class="seasonal-nav-art-diwali" viewBox="0 0 48 48">
+            <path d="M24 5c-1 4-5 7-5 11a5 5 0 0 0 10 0c0-4-4-7-5-11Z" fill="#efa942"/>
+            <path d="M24 11c-1 2-2 3-2 5a2 2 0 0 0 4 0c0-2-1-3-2-5Z" fill="#fff3c7"/>
+            <path d="M10 23c2 9 8 14 14 14s12-5 14-14c-7 5-21 5-28 0Z" fill="#bd7d2c"/>
+            <path d="M13 25c6 4 16 4 22 0M18 39h12" fill="none" stroke="#e9bb62" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M12 16l2 2m20-2-2 2M8 22l3 1m29-1-3 1" stroke="#e9bb62" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="24" cy="20" r="1.4" fill="#fff5d8"/>
+          </svg>
+          <svg class="seasonal-nav-art-holi" viewBox="0 0 48 48">
+            <path d="M8 28c6-11 13 10 20-2s9-7 13-9" fill="none" stroke="#df5478" stroke-width="5" stroke-linecap="round"/>
+            <path d="M8 36c7-8 13-4 18-11s10 2 15-6" fill="none" stroke="#39a88b" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M13 12c4 1 4 5 0 7-4-2-4-6 0-7Zm23 18c3 1 3 4 0 5-3-1-3-4 0-5Z" fill="#eead3d"/>
+            <circle cx="8" cy="19" r="1.5" fill="#8064c7"/>
+            <circle cx="31" cy="11" r="1.4" fill="#42a9d0"/>
+            <circle cx="23" cy="39" r="1.2" fill="#ed6b53"/>
+          </svg>
+        </span>
+      </a>
+      <nav class="nav-menu">
+        <div class="app-city-picker" [class.open]="cityMenuOpen">
+          <span class="visually-hidden">Choose city</span>
+          <svg class="city-picker-pin" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 22s7-6.1 7-13a7 7 0 1 0-14 0c0 6.9 7 13 7 13Z"/>
+            <circle cx="12" cy="9" r="2.5"/>
+          </svg>
+          <button type="button" class="city-picker-button" aria-haspopup="listbox" [attr.aria-expanded]="cityMenuOpen" (click)="toggleCityMenu()">
+            <span>{{ selectedCityName || 'Select City' }}</span>
+            <span class="city-picker-chevron" aria-hidden="true">⌄</span>
+          </button>
+          @if (cityMenuOpen) {
+            <div class="city-picker-menu" role="listbox" aria-label="Choose city">
+              @for (city of cities; track city.slug) {
+                <button type="button" role="option" [attr.aria-selected]="selectedCity === city.slug" (click)="selectCity(city.slug)">
+                  <span>{{ city.name }}</span>
+                  @if (selectedCity === city.slug) { <span aria-hidden="true">✓</span> }
+                </button>
+              }
+            </div>
+          }
+        </div>
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+        <a routerLink="/" fragment="services">Services</a>
+        <button type="button" class="nav-link app-order-history" (click)="showOrderHistory()">Order History</button>
+        <a routerLink="/" fragment="about">About</a>
+        <a routerLink="/" fragment="faq">FAQ</a>
+        <a routerLink="/" fragment="contact">Contact</a>
+        @if (auth.currentUser; as user) {
+          <div class="auth-user-wrap" [class.open]="userMenuOpen">
+            <button type="button" class="auth-nav-pill auth-primary" (click)="toggleUserMenu()">{{ user.first_name || user.displayName || 'Customer' }}</button>
+            <div class="auth-user-dropdown">
+              <div class="profile-card">
+                <div class="profile-name">{{ user.displayName || 'Customer' }}</div>
+                <div class="profile-subtitle">Signed in with {{ formatPhone(user.mobile) }}</div>
+              </div>
+              <button type="button" (click)="showOrderHistory()">Profile</button>
+              <button type="button" (click)="logout()">Logout</button>
+            </div>
+          </div>
+        } @else {
+          <button type="button" class="auth-nav-pill auth-primary" (click)="auth.openAuth('signin')">Sign In</button>
+        }
+        @if (!isBookingRoute) {
+          <a [routerLink]="isServiceRoute ? '/booking' : '/service'" [queryParams]="selectedCity ? { location: selectedCity } : null" class="card-btn app-book-now">
+            {{ isServiceRoute ? 'Cart' : 'Book Now' }}
+            @if (cartCount) { <span class="cart-count">{{ cartCount }}</span> }
+          </a>
+        }
+      </nav>
+    </div>
+  </header>
+}
+
+<main class="app-main" [class.app-main-admin]="isAdminRoute"><router-outlet /></main>
+
+<canvas #seasonalCanvas class="seasonal-effects" aria-hidden="true"></canvas>
+
+@if (auth.authOpen) {
+  <div class="auth-overlay active" (click)="auth.closeAuth()">
+    <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle" (click)="$event.stopPropagation()">
+      <button class="auth-close" type="button" aria-label="Close" (click)="auth.closeAuth()">×</button>
+      <span class="auth-kicker">DirtFree account</span>
+      <div class="auth-header">
+        <h3 id="authTitle">{{ auth.authMode === 'signup' ? 'Create your account' : 'Welcome back' }}</h3>
+        <p>{{ auth.authMode === 'signup'
+          ? 'Use your mobile number and password to keep your orders and history in one place.'
+          : 'Sign in to place your order and view your booking history.' }}</p>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab" [class.active]="auth.authMode === 'signin'" (click)="auth.setMode('signin')">Sign In</button>
+        <button type="button" class="auth-tab" [class.active]="auth.authMode === 'signup'" (click)="auth.setMode('signup')">Sign Up</button>
+      </div>
+      <form class="auth-form" (ngSubmit)="submitAuth()">
+        @if (auth.authMode === 'signup') {
+          <div class="auth-name-row">
+            <div><label for="authFirstName">First Name</label><input id="authFirstName" name="firstName" [(ngModel)]="authFirstName" placeholder="First name"></div>
+            <div><label for="authLastName">Last Name</label><input id="authLastName" name="lastName" [(ngModel)]="authLastName" placeholder="Last name"></div>
+          </div>
+        }
+        <label for="authPhone">Mobile Number</label>
+        <input id="authPhone" name="phone" type="tel" [(ngModel)]="authPhone" placeholder="Enter your mobile number" required>
+        <label for="authPassword">Password</label>
+        <input id="authPassword" name="password" type="password" [(ngModel)]="authPassword" placeholder="{{ auth.authMode === 'signup' ? 'Create a password' : 'Enter your password' }}" required>
+        @if (auth.authMode === 'signin') {
+          <a class="auth-forgot-password" href="mailto:info@dirtfree.in?subject=DirtFree%20password%20recovery%20request">Forgot password? Contact support</a>
+        }
+        <button class="auth-submit" type="submit" [disabled]="auth.authBusy">{{ auth.authBusy ? 'Please wait…' : (auth.authMode === 'signup' ? 'Create account' : 'Continue') }}</button>
+      </form>
+      @if (auth.authMessage) { <p class="auth-message" role="status">{{ auth.authMessage }}</p> }
+    </div>
+  </div>
+}
+@if (historyOpen) {
+  <div class="history-overlay active" (click)="historyOpen = false">
+    <div class="history-modal" role="dialog" aria-modal="true" aria-labelledby="historyTitle" (click)="$event.stopPropagation()">
+      <button class="history-close" type="button" aria-label="Close" (click)="historyOpen = false">×</button>
+      <div class="history-header"><h3 id="historyTitle">Order History</h3><p>Your recent bookings and service requests.</p></div>
+      <div class="history-list">
+        @if (historyLoading) {
+          <div class="history-empty">Loading orders...</div>
+        } @else if (historyError) {
+          <div class="history-empty">{{ historyError }}</div>
+        } @else if (!auth.currentUser) {
+          <div class="history-empty">Please sign in to view your order history.</div>
+        } @else if (!historyOrders.length) {
+          <div class="history-empty">No orders yet. Your first booking will appear here.</div>
+        } @else {
+          @for (order of historyOrders; track order.id) {
+            <article class="history-card">
+              <div class="title">Booking · {{ orderCount(order) }} service{{ orderCount(order) === 1 ? '' : 's' }}</div>
+              <div class="meta">Order ID: {{ order.id }}</div>
+              <div class="meta">Location: {{ order.location }}</div>
+              <div class="meta">Date: {{ order.date }} • {{ order.slot }}</div>
+              @if (orderItems(order).length) {
+                <div class="history-items">
+                  @for (item of orderItems(order); track item.key) {
+                    <div class="history-item"><span class="history-item-name">{{ item.tier }}</span><span class="history-item-detail">{{ item.quantity }} × ₹{{ item.price }}</span></div>
+                  }
+                </div>
+              }
+              <div class="meta">Total: ₹{{ order.total || 0 }}</div>
+            </article>
+          }
+        }
+      </div>
+    </div>
+  </div>
+}
+@if (locationConfirmOpen) {
+  <div class="location-confirm-overlay active" (click)="cancelLocationChange()">
+    <div class="location-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="locationConfirmTitle" (click)="$event.stopPropagation()">
+      <button type="button" class="location-confirm-close" aria-label="Close" (click)="cancelLocationChange()">×</button>
+      <svg class="location-confirm-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 22s7-6.1 7-13a7 7 0 1 0-14 0c0 6.9 7 13 7 13Z"/>
+        <circle cx="12" cy="9" r="2.5"/>
+      </svg>
+      <h3 id="locationConfirmTitle">Change service location?</h3>
+      <p>Your cart contains services from {{ locationConfirmCityName }}. Changing to another city will clear these items.</p>
+      <div class="location-confirm-actions">
+        <button type="button" class="location-confirm-cancel" (click)="cancelLocationChange()">Keep current cart</button>
+        <button type="button" class="location-confirm-continue" (click)="confirmLocationChange()">Clear cart & change</button>
+      </div>
+    </div>
+  </div>
+}
+@if (!isAdminRoute) {
+  <footer class="site-footer" id="contact">
+    <div class="site-footer-inner">
+      <div class="site-footer-grid">
+        <div>
+          <a routerLink="/" class="footer-brand">
+            <span class="footer-logo-mark">
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="48" fill="currentColor" opacity=".18"/>
+                <path d="M50 20 L50 70 M30 70 L70 70 M35 75 L65 75 M40 80 L60 80" stroke="white" stroke-width="6" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="footer-brand-name">DirtFree</span>
+          </a>
+          <p class="footer-copy">Professional home cleaning services for spotless, healthy spaces. Book trusted cleaners for washrooms, kitchens, flats, cars, and water tanks.</p>
+          <div class="footer-socials">
+            <a class="footer-social" href="https://wa.me/917828597277" aria-label="WhatsApp">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 5.4c-.4-.9-.8-.9-1.2-.9h-1c-.4 0-.9.1-1.4.6-.5.5-1.8 1.8-1.8 4.3s1.8 5 2.1 5.3c.3.3 3.6 5.5 8.8 7.5 4.3 1.7 5.2 1.4 6.1 1.3.9-.1 3-1.2 3.4-2.4.4-1.2.4-2.2.3-2.4-.1-.2-.5-.3-1-.6-.5-.3-3-1.5-3.5-1.7-.5-.2-.8-.3-1.2.3-.3.5-1.3 1.7-1.6 2-.3.3-.6.4-1.1.1-.5-.3-2.1-.8-4-2.5-1.5-1.3-2.5-2.9-2.8-3.4-.3-.5 0-.8.2-1.1.2-.2.5-.6.8-.9.3-.3.3-.5.5-.9.2-.3.1-.7 0-.9-.1-.3-1.2-3-1.6-4.1z"/></svg>
+            </a>
+            <a class="footer-social" href="tel:+917828597277" aria-label="Call">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.7 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1v3.5c0 .6-.4 1-1 1C10.8 21 3 13.2 3 3.7c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.3 1.1l-2.2 2.2z"/></svg>
+            </a>
+            <a class="footer-social" href="mailto:info@dirtfree.in" aria-label="Email">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            </a>
+          </div>
+        </div>
+        <div>
+          <h3 class="footer-title">Company</h3>
+          <ul class="footer-links">
+            <li><a routerLink="/" fragment="services">Services</a></li>
+            <li><a routerLink="/" fragment="about">About</a></li>
+            <li><a routerLink="/" fragment="faq">FAQ</a></li>
+            <li><a routerLink="/service">Book Now</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-title">Contact</h3>
+          <ul class="footer-contact">
+            <li><span class="footer-contact-icon">☎</span><a href="tel:+917828597277">+91 78285 97277</a></li>
+            <li><span class="footer-contact-icon">◉</span><a href="https://wa.me/917828597277">WhatsApp booking support</a></li>
+            <li><span class="footer-contact-icon">@</span><a href="mailto:info@dirtfree.in">info@dirtfree.in</a></li>
+            <li><span class="footer-contact-icon">⌖</span><span>{{ cityNames || 'Loading service cities…' }}</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 <strong>DirtFree</strong>. All rights reserved.</span>
+        <span>Professional Cleaning Services in India</span>
+      </div>
+    </div>
+  </footer>
+}

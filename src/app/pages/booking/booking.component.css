@@ -1,0 +1,13 @@
+.page-back-link { display:inline-flex; align-items:center; gap:8px; margin-bottom:22px; color:#475467; text-decoration:none; font-size:13px; font-weight:700; }
+.page-back-link:hover { color:var(--accent); }
+.booking-form-section form { display:grid; gap:16px; }
+.booking-form-section .input-group { display:grid; gap:7px; }
+.booking-form-section .input-group input, .booking-form-section .input-group textarea, .booking-form-section .input-group select { width:100%; padding:12px; border:1px solid #e2e8f0; border-radius:9px; }
+.booking-cart-item { position:relative; margin:12px 0; padding:14px 34px 14px 14px; border:1px solid #e2e8f0; border-radius:12px; }
+.booking-cart-item p { margin:5px 0; color:#667085; font-size:13px; }
+.booking-cart-price { color:#2563a6; font-weight:700; }
+.remove-cart-item { position:absolute; top:8px; right:10px; border:0; background:none; color:#b42318; font-size:22px; cursor:pointer; }
+.booking-message { margin:12px 0; color:#475467; }
+.booking-error { color:#b42318; }
+.btn-place-order:disabled { opacity:.6; cursor:wait; }
+@media(max-width:760px) { .booking-grid { grid-template-columns:1fr !important; } .form-row { grid-template-columns:1fr !important; } }

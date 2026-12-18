@@ -1,0 +1,335 @@
+<div class="admin-page" [class.admin-theme-green]="themeService.theme === 'green'">
+  <header class="main-header admin-header">
+    <div class="header-container">
+      <a routerLink="/" class="logo-link" aria-label="DirtFree home">
+        <div class="logo">
+          <div class="logo-text"><span class="logo-dirt">DIRT</span><span class="logo-free">FREE</span></div>
+          <div class="logo-tagline">PERFECT SAFAI, HAR BAAR</div>
+        </div>
+        <span class="seasonal-nav-art" aria-hidden="true">
+          <svg class="seasonal-nav-art-christmas" viewBox="0 0 48 48">
+            <path d="M24 5 14 18h6L10 29h10l-7 10h22l-7-10h10L28 18h6L24 5Z" fill="#28714f"/>
+            <path d="M21 39h6" stroke="#755642" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="m24 2 1.4 2.8 3.1.4-2.2 2.1.5 3.1L24 6.9l-2.8 1.5.5-3.1-2.2-2.1 3.1-.4L24 2Z" fill="#d9a83b"/>
+            <circle cx="21" cy="21" r="1.7" fill="#d84f55"/>
+            <circle cx="28" cy="27" r="1.7" fill="#e2bb53"/>
+            <rect x="31" y="32" width="9" height="7" rx="1" fill="#bf5261"/>
+            <path d="M35.5 32v7m-4.5-3.5h9" stroke="#fff1d2" stroke-width="1.2"/>
+          </svg>
+          <svg class="seasonal-nav-art-diwali" viewBox="0 0 48 48">
+            <path d="M24 5c-1 4-5 7-5 11a5 5 0 0 0 10 0c0-4-4-7-5-11Z" fill="#efa942"/>
+            <path d="M24 11c-1 2-2 3-2 5a2 2 0 0 0 4 0c0-2-1-3-2-5Z" fill="#fff3c7"/>
+            <path d="M10 23c2 9 8 14 14 14s12-5 14-14c-7 5-21 5-28 0Z" fill="#bd7d2c"/>
+            <path d="M13 25c6 4 16 4 22 0M18 39h12" fill="none" stroke="#e9bb62" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M12 16l2 2m20-2-2 2M8 22l3 1m29-1-3 1" stroke="#e9bb62" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="24" cy="20" r="1.4" fill="#fff5d8"/>
+          </svg>
+          <svg class="seasonal-nav-art-holi" viewBox="0 0 48 48">
+            <path d="M8 28c6-11 13 10 20-2s9-7 13-9" fill="none" stroke="#df5478" stroke-width="5" stroke-linecap="round"/>
+            <path d="M8 36c7-8 13-4 18-11s10 2 15-6" fill="none" stroke="#39a88b" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M13 12c4 1 4 5 0 7-4-2-4-6 0-7Zm23 18c3 1 3 4 0 5-3-1-3-4 0-5Z" fill="#eead3d"/>
+            <circle cx="8" cy="19" r="1.5" fill="#8064c7"/>
+            <circle cx="31" cy="11" r="1.4" fill="#42a9d0"/>
+            <circle cx="23" cy="39" r="1.2" fill="#ed6b53"/>
+          </svg>
+        </span>
+      </a>
+      <nav class="nav-menu" aria-label="Admin navigation">
+        <a routerLink="/">Home</a>
+        <a routerLink="/admin" class="nav-home-link">Admin</a>
+        @if (authenticated) {
+          <div class="seasonal-theme-picker">
+            <button type="button" class="theme-toggle seasonal-theme-toggle" [disabled]="!themeService.loaded || savingSeasonalTheme"
+              [attr.aria-label]="'Choose seasonal effects. Current: ' + selectedSeasonalThemeLabel"
+              [attr.aria-expanded]="seasonalThemeMenuOpen" aria-controls="seasonal-theme-options"
+            [attr.data-seasonal-theme]="themeService.seasonalTheme"
+              [title]="'Choose seasonal effects. Current: ' + selectedSeasonalThemeLabel"
+              (click)="seasonalThemeMenuOpen = !seasonalThemeMenuOpen">
+            <span class="seasonal-theme-mark" aria-hidden="true"></span>
+              <span class="seasonal-theme-toggle-label">Festive</span>
+            </button>
+            @if (seasonalThemeMenuOpen) {
+              <div class="seasonal-theme-menu" id="seasonal-theme-options" role="group" aria-label="Select seasonal effects">
+                @for (option of seasonalThemeOptions; track option.value) {
+                  <button type="button" class="seasonal-theme-option"
+                    [attr.data-seasonal-theme]="option.value"
+                    [class.selected]="themeService.seasonalTheme === option.value"
+                    [attr.aria-pressed]="themeService.seasonalTheme === option.value"
+                    [disabled]="savingSeasonalTheme" (click)="setSeasonalTheme(option.value)">
+                    <span>{{ option.label }}</span>
+                    @if (themeService.seasonalTheme === option.value) { <span class="seasonal-theme-check" aria-hidden="true">✓</span> }
+                  </button>
+                }
+              </div>
+            }
+          </div>
+          <button type="button" class="theme-toggle" [disabled]="!themeService.loaded || savingTheme"
+            [attr.aria-label]="'Change public website theme to ' + (themeService.theme === 'green' ? 'purple' : 'green')"
+            [attr.aria-pressed]="themeService.theme === 'green'"
+            [title]="'Switch public website to ' + (themeService.theme === 'green' ? 'purple' : 'green')"
+            (click)="toggleSiteTheme()">
+            <span class="theme-toggle-swatch" aria-hidden="true"></span>
+            <span>{{ themeService.theme === 'green' ? 'Green' : 'Purple' }}</span>
+          </button>
+        }
+      </nav>
+    </div>
+  </header>
+
+  @if (!authenticated) {
+    <section class="admin-login">
+      <div class="admin-login-card">
+        <h2>Administrator sign in</h2>
+        <p>Enter the admin login ID and password to access the dashboard.</p>
+        <form [formGroup]="loginForm" (ngSubmit)="signIn()">
+          <label class="field-label">Username<input formControlName="username" autocomplete="username" required></label>
+          <label class="field-label">Password<input type="password" formControlName="password" autocomplete="current-password" required></label>
+          <button type="submit" class="card-btn admin-login-btn" [disabled]="loading">{{ loading ? 'Signing in…' : 'Sign in' }}</button>
+          @if (message) { <div class="admin-login-error" role="alert">{{ message }}</div> }
+        </form>
+      </div>
+    </section>
+  } @else {
+    <section class="admin-hero">
+      <div class="admin-hero-shell">
+        <div class="admin-hero-copy">
+          <span class="badge">Order control for every city</span>
+          <h1>Admin dashboard for DirtFree orders</h1>
+          <p class="admin-desc">Monitor bookings across cities, track completion status, and stay on top of every delivery with a clean administrative view.</p>
+        </div>
+        <div class="admin-summary-cards">
+          <article class="summary-card"><span>Total Orders</span><strong>{{ orders.length }}</strong></article>
+          <article class="summary-card"><span>Done</span><strong>{{ doneOrderCount }}</strong></article>
+          <article class="summary-card"><span>Pending</span><strong>{{ pendingOrderCount }}</strong></article>
+          <article class="summary-card"><span>Cities</span><strong>{{ orderCityCount }}</strong></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-dashboard">
+      <div class="dashboard-header">
+        <div>
+          <h2>Admin control center</h2>
+          <p>Manage orders, services, and search by order or service from one secure dashboard.</p>
+        </div>
+        <div class="dashboard-actions">
+          <label class="field-label">City
+            <select [value]="orderCityFilter" (change)="filterOrdersByCity($event)">
+              <option value="all">All cities</option>
+              @for (city of orderCityOptions; track city.value) { <option [value]="city.value">{{ city.label }}</option> }
+            </select>
+          </label>
+          <label class="field-label">Search
+            <input type="search" [value]="orderSearch" (input)="filterOrdersBySearch($event)" placeholder="Search order ID or service">
+          </label>
+          <button type="button" class="card-btn admin-logout-btn" (click)="signOut()">Logout</button>
+        </div>
+      </div>
+
+      @if (!themeService.loaded && themeMessage) {
+        <div class="admin-status-message" role="alert">{{ themeMessage }}</div>
+      } @else if (!themeService.loaded) {
+        <div class="admin-status-message" role="status">Loading saved website theme…</div>
+      } @else if (themeMessage) {
+        <div class="admin-status-message" role="status">{{ themeMessage }}</div>
+      }
+      @if (seasonalThemeMessage) {
+        <div class="admin-status-message" role="status">{{ seasonalThemeMessage }}</div>
+      }
+
+      <nav class="admin-tabs" aria-label="Admin sections">
+        <button type="button" class="tab-btn" [class.active]="tab === 'orders'" (click)="tab = 'orders'">Orders</button>
+        <button type="button" class="tab-btn" [class.active]="tab === 'services'" (click)="tab = 'services'">Services</button>
+        <button type="button" class="tab-btn" [class.active]="tab === 'cities'" (click)="tab = 'cities'">Cities</button>
+      </nav>
+
+      @if (message) { <div class="admin-status-message" role="status">{{ message }}</div> }
+
+      @if (tab === 'orders') {
+        <div class="admin-panel">
+          <div class="orders-container">
+            @for (order of filteredOrders; track order.id) {
+              <article class="order-card">
+                <div class="order-card-main">
+                  <div class="order-card-header">
+                    <div>
+                      <p class="order-id">Order #{{ order.id }}</p>
+                      <h3>{{ orderServiceName(order) }}</h3>
+                      @if (orderServiceCategories(order).length > 1) {
+                        <div class="order-service-categories">
+                          @for (category of orderServiceCategories(order); track category) { <span>{{ category }}</span> }
+                        </div>
+                      }
+                    </div>
+                    <button type="button" class="status-toggle-btn"
+                      [class.status-toggle-done]="orderStatus(order) === 'done' || orderStatus(order) === 'completed'"
+                      [class.status-toggle-pending]="orderStatus(order) !== 'done' && orderStatus(order) !== 'completed'"
+                      (click)="toggleOrder(order)">
+                      {{ orderStatus(order) === 'done' || orderStatus(order) === 'completed' ? 'Mark Pending' : 'Mark Done' }}
+                    </button>
+                  </div>
+                  <div class="order-meta">
+                    <span>{{ order.location || 'Unknown city' }}</span>
+                    <span>{{ formatOrderDate(order.created_at || order.date) }}</span>
+                    <span>{{ order.slot || 'No slot' }}</span>
+                    <span>Total: {{ orderTotalLabel(order) }}</span>
+                  </div>
+                  @if (orderItems(order).length) {
+                    <details class="order-items" [open]="orderItems(order).length <= 3">
+                      <summary class="order-items-summary">
+                        <span>Order items</span>
+                        <span class="order-items-count">{{ orderItems(order).length }} {{ orderItems(order).length === 1 ? 'item' : 'items' }}</span>
+                      </summary>
+                      <div class="order-items-list">
+                        @for (item of orderItems(order); track $index) {
+                          <div class="order-item">
+                            <div class="order-item-info">
+                              @if (item.service || item.category) { <span class="order-item-category">{{ item.service || item.category }}</span> }
+                              <span class="order-item-tier">{{ item.tier || item.name || item.service || item.category || 'Cleaning item' }}</span>
+                            </div>
+                            <span class="order-item-total">{{ formatOrderItemPrice(item) || 'Price unavailable' }}</span>
+                          </div>
+                        }
+                      </div>
+                    </details>
+                  }
+                  <div class="order-note"><strong>Customer:</strong> {{ orderCustomerName(order) }}</div>
+                  @if (orderPhone(order)) { <div class="order-note"><strong>Phone:</strong> {{ orderPhone(order) }}</div> }
+                  @if (order.address) { <div class="order-note"><strong>Address:</strong> {{ order.address }}</div> }
+                </div>
+              </article>
+            } @empty {
+              <div class="no-orders">{{ orderCityFilter !== 'all' || orderSearch ? 'No orders match these filters.' : 'No orders found.' }}</div>
+            }
+          </div>
+        </div>
+      } @else if (tab === 'services') {
+        <div class="admin-panel">
+          <section class="service-manager">
+            <div class="service-manager-header">
+              <div><h3>Service catalog</h3><p>Add, edit, and remove service offerings that customers can book.</p></div>
+            </div>
+            <div class="service-manager-toolbar">
+              <label class="field-label">Filter by location
+                <select [value]="serviceLocationFilter" (change)="filterServicesByLocation($event)">
+                  <option value="all">All locations</option>
+                  @for (location of serviceLocationOptions; track location.value) { <option [value]="location.value">{{ location.label }}</option> }
+                </select>
+              </label>
+              <label class="field-label">Filter by title
+                <select [value]="serviceTitleFilter" (change)="filterServicesByTitle($event)">
+                  <option value="all">All titles</option>
+                  @for (title of serviceTitleOptions; track title) { <option [value]="title">{{ title }}</option> }
+                </select>
+              </label>
+            </div>
+            <div class="service-manager-grid">
+              <article class="service-form-card">
+                <h4>Add / edit service</h4>
+                <form [formGroup]="serviceForm" (ngSubmit)="saveService()">
+                  <label class="field-label">Category<input formControlName="category" required placeholder="e.g. Washroom Cleaning"></label>
+                  <label class="field-label">Service name<input formControlName="name" required placeholder="e.g. Washroom Cleaning"></label>
+                  <label class="field-label">Tier name<input formControlName="tier" required placeholder="e.g. Deep Washroom Cleaning"></label>
+                  <label class="field-label">Location
+                    <select formControlName="location" required>
+                      <option value="" disabled>Select a city</option>
+                      <option value="all">All locations</option>
+                      @for (city of cities; track city.slug) { <option [value]="city.slug">{{ city.name }}</option> }
+                    </select>
+                  </label>
+                  <label class="field-label">Title<input formControlName="title" placeholder="Optional display title"></label>
+                  <label class="field-label">Price<input type="number" min="0" step="1" formControlName="price" placeholder="e.g. 499"></label>
+                  <label class="field-label">Duration<input formControlName="duration" placeholder="e.g. 60 mins"></label>
+                  <label class="field-label">Badge<input formControlName="badge" placeholder="e.g. BESTSELLER"></label>
+                  <label class="field-label">Image URL<input formControlName="image" placeholder="e.g. Images/washroom.jpg"></label>
+                  <label class="field-label">Included<textarea formControlName="included" rows="4" placeholder="One item per line"></textarea></label>
+                  <label class="field-label">Excluded<textarea formControlName="excluded" rows="4" placeholder="One item per line"></textarea></label>
+                  <label class="field-label">Description<textarea formControlName="description" rows="4" placeholder="Short description"></textarea></label>
+                  <label class="field-label field-checkbox"><input type="checkbox" formControlName="active"> Active</label>
+                  <div class="service-form-actions">
+                    <button type="button" class="card-btn" [disabled]="savingService" (click)="saveService()">{{ savingService ? 'Saving…' : 'Save service' }}</button>
+                    <button type="button" class="card-btn secondary" [disabled]="savingService" (click)="resetServiceForm()">Reset</button>
+                  </div>
+                  @if (serviceSaveMessage) {
+                    <p class="service-save-message" [class.error]="serviceSaveError"
+                      [attr.role]="serviceSaveError ? 'alert' : 'status'">{{ serviceSaveMessage }}</p>
+                  }
+                </form>
+              </article>
+              <article class="service-list-card">
+                <h4>Existing services</h4>
+                <div class="service-list">
+                  @for (service of filteredServices; track service.id || service.category + service.tier) {
+                    <article class="service-item-card">
+                      <div class="service-item-summary">
+                        <div>
+                          <p class="service-item-label">{{ service.category }} / {{ service.name }}</p>
+                          <h4>{{ service.tier }}</h4>
+                        </div>
+                        <div class="service-item-meta">
+                          <span>{{ service.price !== null ? '₹' + service.price : 'No price' }}</span>
+                          <span>{{ serviceLocationLabel(service.location) }}</span>
+                          <span>{{ service.active ? 'Active' : 'Inactive' }}</span>
+                        </div>
+                      </div>
+                      <div class="service-item-actions">
+                        <button type="button" class="card-btn small" (click)="editService(service)">Edit</button>
+                        <button type="button" class="card-btn secondary small" (click)="copyService(service)">Clone</button>
+                        @if (service.id) { <button type="button" class="card-btn secondary small" (click)="deleteService(service.id)">Delete</button> }
+                      </div>
+                    </article>
+                  } @empty {
+                    <div class="no-orders">{{ serviceLocationFilter !== 'all' || serviceTitleFilter !== 'all' ? 'No services match these filters. Try another title or location.' : 'No services found. Add a new service to get started.' }}</div>
+                  }
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+      } @else {
+        <div class="admin-panel">
+          <section class="service-manager">
+            <div class="service-manager-header">
+              <div><h3>City directory</h3><p>Add service cities and map coordinates. Active cities appear in the homepage selectors and use the shared city page.</p></div>
+            </div>
+            <div class="service-manager-grid">
+              <article class="service-form-card">
+                <h4>Add / edit city</h4>
+                <form [formGroup]="cityForm" (ngSubmit)="saveCity()">
+                  <label class="field-label">City name<input formControlName="name" required placeholder="e.g. Pune"></label>
+                  <label class="field-label">URL slug<input formControlName="slug" (input)="slugEdited = true" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="e.g. pune"></label>
+                  <label class="field-label">Description<textarea formControlName="description" rows="3" placeholder="Short description shown on the city page"></textarea></label>
+                  <label class="field-label">Latitude<input type="number" min="-90" max="90" step="any" formControlName="latitude" required placeholder="e.g. 18.5204"></label>
+                  <label class="field-label">Longitude<input type="number" min="-180" max="180" step="any" formControlName="longitude" required placeholder="e.g. 73.8567"></label>
+                  <label class="field-label">Hero image path<input formControlName="hero_image" placeholder="e.g. Images/Pune.jpg"></label>
+                  <label class="field-label field-checkbox"><input type="checkbox" formControlName="active"> Active (show in city selectors)</label>
+                  <div class="service-form-actions">
+                    <button type="submit" class="card-btn" [disabled]="saving">{{ saving ? 'Saving…' : 'Save city' }}</button>
+                    <button type="button" class="card-btn secondary" (click)="resetCityForm()">Reset</button>
+                  </div>
+                </form>
+              </article>
+              <article class="service-list-card">
+                <h4>Existing cities</h4>
+                <div class="service-list">
+                  @for (city of cities; track city.id || city.slug) {
+                    <article class="service-item-card">
+                      <div class="service-item-summary">
+                        <div><p class="service-item-label">{{ city.slug }}</p><h4>{{ city.name }}</h4></div>
+                        <div class="service-item-meta"><span>{{ city.active ? 'Active' : 'Inactive' }}</span></div>
+                      </div>
+                      <div class="service-item-actions">
+                        <button type="button" class="card-btn small" (click)="editCity(city)">Edit</button>
+                        <button type="button" class="card-btn secondary small" (click)="toggleCity(city)">{{ city.active ? 'Deactivate' : 'Activate' }}</button>
+                      </div>
+                    </article>
+                  } @empty { <div class="no-orders">No cities found.</div> }
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+      }
+    </section>
+  }
+</div>

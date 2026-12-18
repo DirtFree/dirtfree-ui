@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 80" preserveAspectRatio="none">
+  <g fill="none" stroke="#c69439" stroke-width="1.2" opacity=".3">
+    <g transform="translate(40 40)">
+      <circle r="20"/><circle r="13"/>
+      <path d="M0-29v7m0 44v7m29-29h-7m-44 0h-7M20-20l-5 5m-30 30-5 5m40 0-5-5m-30-30-5-5M0-18c4 5 4 13 0 18-4-5-4-13 0-18Zm18 18c-5 4-13 4-18 0 5-4 13-4 18 0Z"/>
+    </g>
+    <g transform="translate(240 40)">
+      <circle r="20"/><circle r="13"/>
+      <path d="M0-29v7m0 44v7m29-29h-7m-44 0h-7M20-20l-5 5m-30 30-5 5m40 0-5-5m-30-30-5-5M0-18c4 5 4 13 0 18-4-5-4-13 0-18Zm18 18c-5 4-13 4-18 0 5-4 13-4 18 0Z"/>
+    </g>
+    <g transform="translate(440 40)">
+      <circle r="20"/><circle r="13"/>
+      <path d="M0-29v7m0 44v7m29-29h-7m-44 0h-7M20-20l-5 5m-30 30-5 5m40 0-5-5m-30-30-5-5M0-18c4 5 4 13 0 18-4-5-4-13 0-18Zm18 18c-5 4-13 4-18 0 5-4 13-4 18 0Z"/>
+    </g>
+  </g>
+  <g fill="#c69439" opacity=".24">
+    <circle cx="40" cy="40" r="2"/><circle cx="240" cy="40" r="2"/><circle cx="440" cy="40" r="2"/>
+    <path d="m40 17 2 3-2 3-2-3Zm0 26 2 3-2 3-2-3Zm-23-3 3-2 3 2-3 2Zm40 0 3-2 3 2-3 2ZM240 17l2 3-2 3-2-3Zm0 26 2 3-2 3-2-3Zm-23-3 3-2 3 2-3 2Zm40 0 3-2 3 2-3 2ZM440 17l2 3-2 3-2-3Zm0 26 2 3-2 3-2-3Zm-23-3 3-2 3 2-3 2Zm40 0 3-2 3 2-3 2Z"/>
+  </g>
+  <path d="M0 73h480" stroke="#c69439" stroke-width="1" opacity=".24"/>
+</svg>

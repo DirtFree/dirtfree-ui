@@ -1,0 +1,67 @@
+<div class="booking-container">
+  <a routerLink="/service" [queryParams]="{ location: cart.location }" class="page-back-link" aria-label="Back to services">← <span>Back to services</span></a>
+  <div class="booking-grid">
+    <section class="booking-form-section">
+      <h2><span class="section-number">2</span> Booking Details</h2>
+      <div class="booking-location-banner">
+        <div><div class="booking-location-label">Booking location</div><div class="booking-location-value">{{ cityName || 'Select a location' }}</div></div>
+      </div>
+
+      @if (!cart.items.length) {
+        <p class="booking-message">Your cart is empty. Choose a service to get started.</p>
+        <a routerLink="/service" [queryParams]="{ location: cart.location }" class="card-btn">Browse services</a>
+      } @else if (!cart.location) {
+        <p class="booking-message booking-error">Please select a city before placing your booking.</p>
+        <a routerLink="/" class="card-btn">Choose city</a>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="placeOrder()">
+          <label class="input-group">Your Name *
+            <input type="text" formControlName="name" autocomplete="name" required>
+          </label>
+          <label class="input-group">Phone Number *
+            <input type="tel" formControlName="phone" placeholder="10 digit number" autocomplete="tel" required>
+          </label>
+          <label class="input-group">Email Address *
+            <input type="email" formControlName="email" autocomplete="email" required>
+          </label>
+          <label class="input-group">Full Address *
+            <textarea formControlName="address" placeholder="Flat No, Building, Landmark, City" required></textarea>
+          </label>
+          <div class="form-row">
+            <label class="input-group">Preferred Date *
+              <input type="date" formControlName="date" [min]="minDate" (change)="dateChanged()" required>
+            </label>
+            <label class="input-group">Preferred Time Slot *
+              <select formControlName="slot" required>
+                <option value="">Select a slot</option>
+                @for (option of slotOptions; track option.value) {
+                  <option [value]="option.value" [disabled]="option.disabled">{{ option.label }}</option>
+                }
+              </select>
+            </label>
+          </div>
+          @if (message) { <p class="booking-message" [class.booking-error]="isError" role="status">{{ message }}</p> }
+          <div class="form-footer">
+            <a routerLink="/service" [queryParams]="{ location: cart.location }" class="btn-back">← Back to services</a>
+            <button type="submit" class="btn-place-order" [disabled]="saving">{{ saving ? 'Placing order…' : 'Place Order →' }}</button>
+          </div>
+        </form>
+      }
+    </section>
+
+    <aside class="cart-preview">
+      <h3><span class="cart-summary-icon" aria-hidden="true">▦</span> Cart Summary</h3>
+      @for (item of cart.items; track item.key) {
+        <article class="booking-cart-item">
+          <div><strong>{{ item.name }}</strong><p>{{ item.tier }} · Qty: {{ item.quantity }}</p></div>
+          <div class="booking-cart-price">{{ item.price === null ? 'Custom quote' : '₹' + (item.price * item.quantity) }}</div>
+          <button type="button" class="remove-cart-item" (click)="cart.remove(item.key)" [attr.aria-label]="'Remove ' + item.name">×</button>
+        </article>
+      }
+      <div class="cart-total">
+        <span>{{ hasCustomQuote ? 'Estimated total' : 'Total' }}</span>
+        <strong class="cart-total-amount">{{ hasCustomQuote ? (cart.total ? '₹' + cart.total + ' + quote' : 'Quote required') : '₹' + cart.total }}</strong>
+      </div>
+    </aside>
+  </div>
+</div>

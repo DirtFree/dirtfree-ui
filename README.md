@@ -1,25 +1,39 @@
-# dirtfree-ui
-UI of our dirtfree application
-=======
-
 # DirtFree
-Perfect Safai Har Baar
-=======
-# React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+DirtFree is a single-page Angular application for discovering local cleaning services, managing a cart, placing bookings, and administering cities, services, and orders.
 
-Currently, two official plugins are available:
+## Requirements
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 22.22.3+, 24.15.0+, or 26+
+- npm
 
-## React Compiler
+## Development
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```sh
+npm install
+npm start
+```
 
-## Expanding the ESLint configuration
+The Angular development server serves the application at `http://localhost:4200`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
->>>>>>> d1e8a2e (Initial commit)
->>>>>>> 7d9d0fe (Initial commit)
+## Production build
+
+```sh
+npm run build
+```
+
+Production files are written to `dist/browser`. The Vercel configuration uses that folder and rewrites app routes to the Angular entry point.
+
+## Routes
+
+- `/` — home and city selection
+- `/city/:slug` — dynamic city page, services, and map
+- `/service` — service tiers and cart actions
+- `/booking` — booking details and order submission
+- `/admin` — admin sign-in and management
+
+Older `.html` city, service, and booking URLs redirect into Angular routes.
+
+## Supabase
+
+The application uses the existing DirtFree Supabase project. Run the SQL setup scripts in `supabase/` as needed, including `cities-setup.sql` to enable dynamic city management. Run `site-theme-setup.sql` to enable admin-controlled color themes and seasonal effects. If the `cities` table is not present, the public city picker temporarily falls back to the existing five cities.
