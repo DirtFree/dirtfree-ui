@@ -1,5 +1,5 @@
 .service-page-content { min-height:65vh; padding:48px 32px 88px; background:#f7f7f8; }
-.service-page-content > .container { width:min(1320px,calc(100% - 64px)); max-width:none; margin:auto; }
+.service-page-content > .container { width:min(1320px,100%); max-width:none; margin:auto; }
 .page-back-link { display:inline-flex; align-items:center; gap:8px; margin-bottom:22px; color:#475467; text-decoration:none; font-size:13px; font-weight:700; }
 .page-back-link:hover { color:var(--accent); }
 .service-page-top { position:relative; min-height:149px; margin-bottom:26px; }
